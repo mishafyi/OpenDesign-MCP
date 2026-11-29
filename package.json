@@ -33,14 +33,14 @@
   },
   "files": [
     "dist",
-    "data"
+    "data/*.tsv"
   ],
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "build": "tsc",
-    "prepublishOnly": "tsc"
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
