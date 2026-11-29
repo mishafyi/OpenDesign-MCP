@@ -1,0 +1,55 @@
+{
+  "name": "opendesign-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that searches every shadcn partner registry, the 21st.dev marketplace and UIverse.io for a UI component to install instead of writing one.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "shadcn",
+    "shadcn-ui",
+    "registry",
+    "components",
+    "21st-dev",
+    "uiverse",
+    "react",
+    "tailwind",
+    "claude-code",
+    "ai-agents"
+  ],
+  "homepage": "https://github.com/mishafyi/OpenDesign-MCP#readme",
+  "bugs": {
+    "url": "https://github.com/mishafyi/OpenDesign-MCP/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mishafyi/OpenDesign-MCP.git"
+  },
+  "license": "MIT",
+  "author": "mishafyi (https://github.com/mishafyi)",
+  "type": "module",
+  "bin": {
+    "opendesign-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "data"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "tsc"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "got": "^16.2.0",
+    "p-map": "^7.1.1",
+    "typescript": "^7.0.2"
+  }
+}
