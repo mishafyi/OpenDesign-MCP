@@ -1,82 +1,79 @@
-// Pulls the UIverse.io element inventory WITH social metrics (favorites + views).
+// Rebuilds data/uiverse-components.tsv: every UIverse.io element with its favorites and views, most favorited first.
 //
-// ⚠️ THIS IS A BROWSER-CONSOLE SCRIPT, NOT A `node` SCRIPT (unlike the other two
-// fetchers). UIverse sits behind a Cloudflare managed challenge that 403s every
-// scripted request — `curl`, `node`, headless `fetch`, all get the 4,544-byte
-// "Attention Required!" page (verified 2026-07). The open-source mirror
-// (github.com/uiverse-io/galaxy) has the component source but NO metrics and is
-// frozen at Sept 2024, so it can't supply favorites/views. The ONLY way to read
-// the live metrics is a real browser that has solved the challenge.
+// A browser-console script, not a node one: UIverse's Cloudflare challenge answers every scripted request (curl,
+// node, headless browsers) with its 4,544-byte "Attention Required" page, and the open-source mirror
+// (github.com/uiverse-io/galaxy) has no metrics and stopped in September 2024. Only a browser that passed the
+// challenge gets through, so no package can be loaded here and the retries below are written out.
 //
-// UIverse is a Remix app. Two loaders (discovered via the network tab):
-//   - listing: GET /elements?page=N&_data=routes/$category
-//       -> { posts:[{id, friendlyId, type, theme, isTailwind, user:{username}}],
-//            currentPage, hasNextPage, postsCount }   (35 posts/page)
-//   - metrics: GET /resource/post/metadata/{id}?cached=true&_data=routes/resource.post.metadata.$id
-//       -> { viewCount, favoriteCount, ... }          (the numbers on each card)
-// The listing carries NO metrics; each element's favorites+views come from its
-// own metadata loader — so a full pull is ~128 listing + ~4,400 metadata calls.
+// UIverse is a Remix app; its two loaders:
+//   GET /elements?page=N&_data=routes/$category        35 elements a page, no metrics
+//   GET /resource/post/metadata/{id}?cached=true&_data=routes/resource.post.metadata.$id   favoriteCount, viewCount
+// The listing reorders as elements are added, so a sweep finds about 97% of postsCount; its promo slots
+// ({"id": "uiverse-design-5"}, no friendlyId) aren't elements and are skipped.
 //
-// HOW TO RUN (reproducible by a human, ~3-5 min):
-//   1. Open https://uiverse.io/elements in a normal browser and let Cloudflare
-//      clear (you see the grid, not "Attention Required").
-//   2. Open DevTools → Console, paste this whole file, press Enter.
-//   3. It logs progress and, when done, DOWNLOADS `uiverse-components.tsv`.
-//   4. Move that file into this folder.
-//
-// Columns: author | slug | type | theme | tailwind | favorites | views | url
-// (sorted by favorites desc, like the 21st.dev TSV sorts by bookmarks.)
+// 1. Open https://uiverse.io/elements in a browser and let Cloudflare pass you.
+// 2. Paste this file into the DevTools console. It logs its progress and downloads uiverse-components.tsv.
+// 3. Move that file into data/.
 
 (async () => {
-  const LIST = p => `/elements?page=${p}&_data=routes%2F%24category`;
-  const META = id => `/resource/post/metadata/${id}?cached=true&_data=routes%2Fresource.post.metadata.%24id`;
-  const J = u => fetch(u, { headers: { Accept: "application/json" } }).then(r => r.json());
-  const pool = async (n, total, work) => {
-    let i = 0;
-    await Promise.all(Array(n).fill().map(async () => { while (i < total) { const cur = i++; await work(cur); } }));
-  };
+  const CONCURRENCY = 4;
+  const RETRIES = 3;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  // ── Phase 1: every listing page → base records (deduped by id) ──
-  const p1 = await J(LIST(1));
-  const pages = Math.ceil(p1.postsCount / p1.posts.length);
-  const byPage = { 1: p1.posts };
-  await pool(5, pages, async (k) => {
-    const pg = k + 1;
-    if (pg > pages || byPage[pg]) return;
-    for (let a = 0; a < 3; a++) { try { byPage[pg] = (await J(LIST(pg))).posts || []; return; } catch { await new Promise(r => setTimeout(r, 400)); } }
-    byPage[pg] = [];
-  });
-  const seen = new Set(), uniq = [];
-  for (let pg = 1; pg <= pages; pg++) for (const p of (byPage[pg] || [])) {
-    if (seen.has(p.id)) continue; seen.add(p.id);
-    uniq.push({ id: p.id, slug: p.friendlyId || "", type: p.type || "", theme: p.theme || "", tailwind: p.isTailwind ? 1 : 0, author: (p.user && p.user.username) || "" });
-  }
-  console.log(`[uiverse] listing: ${uniq.length} unique of ${p1.postsCount} (pagination drift drops a few %)`);
-
-  // ── Phase 2: per-element metrics (favorites + views) ──
-  let fail = 0;
-  await pool(8, uniq.length, async (i) => {
-    const e = uniq[i];
-    for (let a = 0; a < 3; a++) {
-      try { const m = await J(META(e.id)); e.favorites = m.favoriteCount ?? ""; e.views = m.viewCount ?? ""; return; }
-      catch { await new Promise(r => setTimeout(r, 300)); }
+  // Retries 429 and 5xx answers with backoff, honoring Retry-After; any other failure is thrown with its URL.
+  async function fetchJson(url) {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      if (response.ok) return response.json();
+      if ((response.status !== 429 && response.status < 500) || attempt > RETRIES) throw new Error(`${url}: HTTP ${response.status}`);
+      const wait = Number(response.headers.get("retry-after")) * 1000 || 1000 * 2 ** attempt;
+      console.warn("[uiverse] retrying", { url, status: response.status, wait });
+      await sleep(wait);
     }
-    e.favorites = ""; e.views = ""; fail++;
-    if (i % 500 === 0) console.log(`[uiverse] metrics ${i}/${uniq.length}`);
-  });
-  console.log(`[uiverse] metrics done, ${fail} failures`);
+  }
 
-  // ── Serialize + download ──
-  const cell = s => String(s ?? "").replace(/[\t\n\r]/g, " ").trim();
-  const header = ["author", "slug", "type", "theme", "tailwind", "favorites", "views", "url"];
-  const rows = [header.join("\t")];
-  uniq.sort((a, b) => (Number(b.favorites) || 0) - (Number(a.favorites) || 0));
-  for (const e of uniq) rows.push([e.author, e.slug, e.type, e.theme, e.tailwind, e.favorites, e.views, `https://uiverse.io/${e.author}/${e.slug}`].map(cell).join("\t"));
-  const tsv = rows.join("\n") + "\n";
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([tsv], { type: "text/tab-separated-values" }));
-  a.download = "uiverse-components.tsv";
-  document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-  console.log(`[uiverse] wrote ${rows.length - 1} rows → uiverse-components.tsv`);
+  // Runs work over items CONCURRENCY at a time.
+  async function each(items, work) {
+    let next = 0;
+    await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+      while (next < items.length) await work(items[next++]);
+    }));
+  }
+
+  const list = (page) => fetchJson(`/elements?page=${page}&_data=routes%2F%24category`);
+  const first = await list(1);
+  const pages = Array.from({ length: Math.ceil(first.postsCount / first.posts.length) }, (_, index) => index + 1);
+  const posts = new Map();
+  const add = (page) => page.posts.filter((post) => post.friendlyId && !posts.has(post.id)).forEach((post) => posts.set(post.id, post));
+  add(first);
+  await each(pages.slice(1), async (page) => add(await list(page)));
+  console.log("[uiverse] listed", { elements: posts.size, of: first.postsCount });
+
+  const metrics = new Map();
+  const failures = [];
+  await each([...posts.keys()], async (id) => {
+    try {
+      metrics.set(id, await fetchJson(`/resource/post/metadata/${id}?cached=true&_data=routes%2Fresource.post.metadata.%24id`));
+    } catch (error) {
+      failures.push({ id, error: error.message });
+    }
+  });
+  if (failures.length) console.warn("[uiverse] elements without metrics", failures);
+
+  // A tab or line break inside a cell would split its row.
+  const cell = (value) => String(value ?? "").replace(/[\t\n\r]/g, " ").trim();
+  const rows = [...posts.values()]
+    .map((post) => ({ post, favorites: metrics.get(post.id)?.favoriteCount, views: metrics.get(post.id)?.viewCount }))
+    .toSorted((a, b) => (b.favorites ?? 0) - (a.favorites ?? 0))
+    .map(({ post, favorites, views }) => [
+      post.user?.username, post.friendlyId, post.type, post.theme, post.isTailwind ? 1 : 0, favorites, views,
+      `https://uiverse.io/${post.user?.username}/${post.friendlyId}`,
+    ].map(cell).join("\t"));
+  const tsv = [["author", "slug", "type", "theme", "tailwind", "favorites", "views", "url"].join("\t"), ...rows].join("\n") + "\n";
+  const link = Object.assign(document.createElement("a"), {
+    href: URL.createObjectURL(new Blob([tsv], { type: "text/tab-separated-values" })),
+    download: "uiverse-components.tsv",
+  });
+  link.click();
+  console.log("[uiverse] downloaded uiverse-components.tsv", { rows: rows.length, withoutMetrics: failures.length });
 })();

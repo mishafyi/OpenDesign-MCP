@@ -1,153 +1,92 @@
-// Pulls the shadcn partner registry inventory.
+// Rebuilds data/shadcn-partners-components.tsv (every item of every shadcn partner registry that publishes an
+// index) and data/shadcn-partners-unavailable.tsv (the partners that don't, each with its reason) from
+// data/shadcn-partners-directory.json, shadcn's partner directory, fetched first:
 //
-// - Reads the 292 canonical partners from `shadcn-partners-directory.json`.
-// - For each, probes a handful of candidate URLs to find the items index
-//   (the shadcn convention is `{base}/registry.json`, but some partners
-//   publish under `{parent}/registry.json`, or inside a single
-//   `name:"all"` bundle via `registryDependencies`, or with a `{style}`
-//   placeholder that needs substitution).
-// - Writes `shadcn-partners-components.tsv` and `shadcn-partners-unavailable.tsv`.
-//
-// Usage:
-//   node docs/features/ui-components/shadcn-component-registry/fetch-shadcn-partners.mjs
-//
-// Expected runtime: ~90s with concurrency=16.
-// Expected output (2026-09): ~44,100 items across ~260 partners; ~31 failures.
+//   curl -sL https://ui.shadcn.com/r/registries.json -o data/shadcn-partners-directory.json
+//   node scripts/fetch-shadcn-partners.mjs
 
 import fs from "node:fs";
+import got, { HTTPError, ParseError, RequestError } from "got";
+import pMap from "p-map";
 
-// Self-locating: writes/reads next to this script, so moving the folder does
-// not strand the outputs (the old hardcoded absolute path did — 2026-07).
-const dir = import.meta.dirname;
-const known = JSON.parse(fs.readFileSync(`${dir}/shadcn-partners-directory.json`, "utf8"));
+const DATA = `${import.meta.dirname}/../data`;
+const STYLES = ["new-york", "default", "radix", "base", "new-york-v4"];
 
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36";
-const HEADERS = { "User-Agent": UA, "Accept": "application/json,text/plain,*/*" };
+// Bot walls turn away requests without a browser's user agent. got retries 408, 413, 429 and 5xx answers and
+// network errors twice with backoff, honoring a Retry-After of up to the 10 s timeout.
+const http = got.extend({
+  headers: {
+    "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
+    accept: "application/json,text/plain,*/*",
+  },
+  timeout: { request: 10_000 },
+  hooks: {
+    beforeRetry: [(error, retryCount) => console.warn("retrying", { url: String(error.options.url), retryCount, error: error.message })],
+  },
+});
 
-function expandTemplates(urlPattern) {
-  const styles = ["new-york", "default", "radix", "base", "new-york-v4"];
-  if (urlPattern.includes("{style}")) {
-    return styles.map(s => urlPattern.replaceAll("{style}", s));
+// The index is {base}/registry.json by convention, but partners also publish it in the parent folder, as an "all"
+// item whose registryDependencies list the items, or behind a {style} placeholder: each candidate is tried in turn.
+function candidates(pattern) {
+  const urls = new Set();
+  for (const expanded of pattern.includes("{style}") ? STYLES.map((style) => pattern.replaceAll("{style}", style)) : [pattern]) {
+    for (const name of ["registry", "all", "index"]) urls.add(expanded.replace("{name}", name));
+    const url = new URL(expanded.replace("{name}", "x"));
+    const parent = url.pathname.split("/").filter(Boolean).slice(0, -1).join("/");
+    if (parent) urls.add(`${url.origin}/${parent}/registry.json`).add(`${url.origin}/${parent}/all.json`);
+    urls.add(`${url.origin}/registry.json`);
   }
-  return [urlPattern];
+  return [...urls];
 }
 
-function candidates(urlPattern) {
-  const cands = new Set();
-  for (const expanded of expandTemplates(urlPattern)) {
-    cands.add(expanded.replace("{name}", "registry"));
-    cands.add(expanded.replace("{name}", "all"));
-    cands.add(expanded.replace("{name}", "index"));
-    try {
-      const u = new URL(expanded.replace("{name}", "x"));
-      const segs = u.pathname.split("/").filter(Boolean);
-      if (segs.length > 1) {
-        const parent = segs.slice(0, -1).join("/");
-        cands.add(`${u.origin}/${parent}/registry.json`);
-        cands.add(`${u.origin}/${parent}/all.json`);
-      }
-      cands.add(`${u.origin}/registry.json`);
-    } catch {}
-  }
-  return [...cands];
-}
-
+// An index is an array of items, or an object holding one under items, components, registry or blocks, or the "all"
+// item; anything else is not an index.
 function extractItems(json) {
   if (Array.isArray(json)) return json;
-  for (const k of ["items", "components", "registry", "blocks"]) {
-    if (Array.isArray(json[k])) return json[k];
-  }
-  // Single-item "all" bundle: extract names from registryDependencies.
-  // Deps can be full URLs OR plain component names (creative-tim pattern).
-  if (json.name === "all" && Array.isArray(json.registryDependencies)) {
-    return json.registryDependencies.map(dep => {
-      if (typeof dep !== "string") return null;
-      if (dep.startsWith("http")) {
-        try {
-          const u = new URL(dep);
-          const name = u.pathname.split("/").pop().replace(/\.json$/, "");
-          return { name, type: "registry:component", description: "" };
-        } catch { return null; }
-      }
-      return { name: dep, type: "registry:component", description: "" };
-    }).filter(Boolean);
-  }
-  return null;
+  if (json === null || typeof json !== "object") return null;
+  const list = ["items", "components", "registry", "blocks"].map((key) => json[key]).find(Array.isArray);
+  if (list) return list;
+  if (json.name !== "all" || !Array.isArray(json.registryDependencies)) return null;
+  return json.registryDependencies
+    .filter((dependency) => typeof dependency === "string")
+    .map((dependency) => ({
+      name: dependency.startsWith("http") ? new URL(dependency).pathname.split("/").pop().replace(/\.json$/, "") : dependency,
+      type: "registry:component",
+    }));
 }
 
-async function tryFetch(url, timeoutMs = 10000) {
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs);
-    const res = await fetch(url, { signal: ctrl.signal, redirect: "follow", headers: HEADERS });
-    clearTimeout(t);
-    if (res.status === 429) return { url, rateLimited: true };
-    if (!res.ok) return null;
-    const text = await res.text();
-    let json;
-    try { json = JSON.parse(text); } catch { return null; }
-    const items = extractItems(json);
-    if (!items) return null;
-    return { url, items };
-  } catch { return null; }
-}
-
-async function fetchOne(entry) {
+// A candidate that answers 4xx or 5xx, or with something other than an index, holds no index; a 429 after the
+// retries, or a host that can't be reached, ends the partner's probing.
+async function fetchPartner(entry) {
   const ns = entry.name.replace(/^@/, "");
-  let rateLimited = false;
-  for (const cand of candidates(entry.url)) {
-    const got = await tryFetch(cand);
-    if (got?.rateLimited) { rateLimited = true; continue; }
-    if (got) return { ns, ok: true, url: got.url, count: got.items.length, items: got.items };
-  }
-  if (rateLimited) {
-    await new Promise(r => setTimeout(r, 3000));
-    for (const cand of candidates(entry.url)) {
-      const got = await tryFetch(cand);
-      if (got?.rateLimited) continue;
-      if (got) return { ns, ok: true, url: got.url, count: got.items.length, items: got.items };
+  let failure = "no-index";
+  for (const url of candidates(entry.url)) {
+    try {
+      const items = extractItems(await http(url).json());
+      if (items) return { ns, items };
+    } catch (error) {
+      if (error instanceof HTTPError && error.response.statusCode !== 429) {
+        if (error.response.statusCode >= 500) failure = `http-${error.response.statusCode}`;
+        continue;
+      }
+      if (error instanceof ParseError) continue;
+      if (!(error instanceof RequestError)) throw error;
+      console.warn("partner unavailable", { ns, url, error: error.message });
+      return { ns, failure: error instanceof HTTPError ? "http-429" : error.code };
     }
-    return { ns, ok: false, reason: "rate-limited" };
   }
-  return { ns, ok: false, reason: "no-index" };
+  return { ns, failure };
 }
 
-async function runParallel(entries, concurrency = 16) {
-  const results = [];
-  let idx = 0;
-  await Promise.all(Array(concurrency).fill().map(async () => {
-    while (idx < entries.length) {
-      const i = idx++;
-      results[i] = await fetchOne(entries[i]);
-      process.stdout.write(`[${i + 1}/${entries.length}] @${results[i].ns}: ${results[i].ok ? results[i].count : results[i].reason}\n`);
-    }
-  }));
-  return results;
-}
+const directory = JSON.parse(fs.readFileSync(`${DATA}/shadcn-partners-directory.json`, "utf8"));
+const results = await pMap(directory, fetchPartner, { concurrency: 16 });
 
-const results = await runParallel(known);
-const successful = results.filter(r => r.ok);
-const failed = results.filter(r => !r.ok);
-
-// TSV-safe cell: strip tabs/newlines from EVERY field (not just description —
-// a stray control char in name/type would split a row and break the grep
-// recipes this file exists for; matches the 21st.dev script's `cell`).
-const cell = (s) => String(s ?? "").replace(/[\t\n\r]/g, " ").trim();
-const rows = ["registry\tname\ttype\tdescription\tadd_command"];
-let total = 0;
-for (const r of successful) {
-  for (const it of r.items) {
-    const name = cell(it.name);
-    rows.push([r.ns, name, cell(it.type), cell(it.description), `@${r.ns}/${name}`].join("\t"));
-    total++;
-  }
-}
-fs.writeFileSync(`${dir}/shadcn-partners-components.tsv`, rows.join("\n") + "\n");
-
-const failedLines = failed.map(r => `${r.ns}\t${r.reason || "?"}`).sort();
-fs.writeFileSync(`${dir}/shadcn-partners-unavailable.tsv`, "registry\treason\n" + failedLines.join("\n") + "\n");
-
-console.log(`\n=== FINAL ===`);
-console.log(`Successful: ${successful.length} / ${known.length}`);
-console.log(`Failed: ${failed.length}`);
-console.log(`Total items: ${total}`);
+// A tab or line break inside a cell would split its row.
+const cell = (value) => String(value ?? "").replace(/[\t\n\r]/g, " ").trim();
+const rows = results
+  .filter((result) => result.items)
+  .flatMap(({ ns, items }) => items.map((item) => [ns, cell(item.name), cell(item.type), cell(item.description), `@${ns}/${cell(item.name)}`].join("\t")));
+const failures = results.filter((result) => result.failure).map(({ ns, failure }) => `${ns}\t${failure}`).sort();
+fs.writeFileSync(`${DATA}/shadcn-partners-components.tsv`, ["registry\tname\ttype\tdescription\tadd_command", ...rows].join("\n") + "\n");
+fs.writeFileSync(`${DATA}/shadcn-partners-unavailable.tsv`, ["registry\treason", ...failures].join("\n") + "\n");
+console.log("done", { partners: directory.length, unavailable: failures.length, items: rows.length });
