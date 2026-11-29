@@ -124,7 +124,7 @@ server.registerTool(
   {
     title: "Search UI components",
     description:
-      "Searches the index for components whose row holds every query word, in any case and order. Results come per source: items with the words in their name first, then the most bookmarked (21st.dev) or favorited (UIverse), each with what to install or open.",
+      "Searches the index for components whose row holds every query word, in any case and order. Results come per source: those with more of the words in their name (a UIverse element's type) first, then the most bookmarked (21st.dev) or favorited (UIverse); each says how to install or open it.",
     inputSchema: z.object({
       query: z.string().trim().min(1).max(200).describe('What the component is or does, a library or an author, e.g. "date range picker", "file upload", "motion carousel"'),
       source: z.enum(SOURCE_KEYS).optional().describe("One source only: shadcn (the partner registries), 21st (21st.dev) or uiverse (UIverse.io)"),
