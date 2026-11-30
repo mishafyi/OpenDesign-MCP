@@ -24,15 +24,17 @@ fields of `server.json`, then goes to npm, the MCP Registry and GitHub, in that 
 the published package.
 
 ```bash
-script -q /dev/null npm publish   # builds dist/ and ships it with data/; prints a link to approve with 2FA
+npm publish --userconfig ~/.npmrc-publish   # builds dist/ and ships it with data/
 mcp-publisher login github && mcp-publisher publish
 gh release create v<version> --target main --title "<version>" --notes "<what this release changes>"
 ```
 
-npm waits for the 2FA approval only in a terminal, so `script` gives it one; the link lasts a few minutes, and opened
-late it answers "not found". A 404 on the publish's PUT, or E401 from `npm whoami`, means the CLI's login has
-expired: `npm login` first. A new version can take a few minutes to install from npm, so the registry step waits
-until `npm view @mishafyi/opendesign-mcp version --prefer-online` shows it.
+`~/.npmrc-publish` holds the maintainer's npm token that publishes without a 2FA approval (bypass 2FA, read and write on
+every package), until npm revokes such tokens in January 2027. Without it, `script -q /dev/null npm publish` prints a
+link to approve with 2FA (npm waits for it only in a terminal); the link lasts a few minutes, and opened late it answers
+"not found". E401 from `npm whoami --userconfig ~/.npmrc-publish`, or a 404 on the publish's PUT, means the token or the
+login has expired. A new version can take a few minutes to install from npm, so the registry step waits until
+`npm view @mishafyi/opendesign-mcp version --prefer-online` shows it.
 
 Glama (https://glama.ai/mcp/servers/mishafyi/OpenDesign-MCP) builds the server's Docker image with the settings on its
 admin Dockerfile tab: build steps `["npm ci", "npm run build"]`, CMD `["mcp-proxy", "--", "node", "dist/index.js"]`.
