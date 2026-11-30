@@ -11,6 +11,8 @@
 [![npm version](https://img.shields.io/npm/v/@mishafyi/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@mishafyi/opendesign-mcp)
 [![MCP tools](https://img.shields.io/badge/MCP-1_tool-5c4ee5?style=flat-square)](#️-利用可能なツール)
 [![Node.js](https://img.shields.io/node/v/@mishafyi/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-0d1117?style=flat-square)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.mishafyi/opendesign-mcp)
+[![skills.sh](https://skills.sh/b/mishafyi/opendesign-mcp?style=flat-square)](https://skills.sh/mishafyi/opendesign-mcp)
 [![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
 [クイックスタート](#-クイックスタート) · [インストール](#-インストール) · [使用例](#-使用例) · [ツール](#️-利用可能なツール) · [インデックス](#️-インデックス) · [開発](#-開発)
@@ -218,8 +220,6 @@ claude mcp add OpenDesign-MCP -- node "$PWD/dist/index.js"
 npx -y @modelcontextprotocol/inspector --cli node dist/index.js --method tools/call \
   --tool-name search_components --tool-args-json '{"query":"date range picker","limit":2}'
 ```
-
-リリース時は `package.json` の `version` を上げてから `npm publish` を実行します。これにより `dist/` がビルドされ、`data/` とともに公開されます。
 
 ## 🤝 コントリビューション
 
