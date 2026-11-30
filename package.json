@@ -1,5 +1,5 @@
 {
-  "name": "opendesign-mcp",
+  "name": "@mishafyi/opendesign-mcp",
   "version": "0.1.0",
   "description": "MCP server that searches every shadcn partner registry, the 21st.dev marketplace and UIverse.io for a UI component to install instead of writing one.",
   "keywords": [
@@ -51,5 +51,8 @@
     "got": "^16.2.0",
     "p-map": "^7.1.1",
     "typescript": "^7.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

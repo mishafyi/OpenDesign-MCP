@@ -6,14 +6,14 @@
 
 **Building UI with an agent? Let it install a component someone already built, before it writes one.**
 
-[![npm version](https://img.shields.io/npm/v/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/opendesign-mcp)
+[![npm version](https://img.shields.io/npm/v/@mishafyi/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@mishafyi/opendesign-mcp)
 [![MCP tools](https://img.shields.io/badge/MCP-1_tool-5c4ee5?style=flat-square)](#️-available-tools)
-[![Node.js](https://img.shields.io/node/v/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
+[![Node.js](https://img.shields.io/node/v/@mishafyi/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
 [![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
 [Quick Start](#-quick-start) · [Installation](#-installation) · [Usage](#-usage-examples) · [Tools](#️-available-tools) · [The Index](#️-the-index) · [Development](#-development)
 
-<code>npx -y opendesign-mcp</code>
+<code>npx -y @mishafyi/opendesign-mcp</code>
 
 <br />
 
@@ -34,7 +34,7 @@ favorites. Each result says how it installs.
 ### Claude Code
 
 ```bash
-claude mcp add OpenDesign-MCP -- npx -y opendesign-mcp
+claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 ```
 
 ### Claude Desktop
@@ -47,7 +47,7 @@ Add this to `~/Library/Application Support/Claude/claude_desktop_config.json` (m
   "mcpServers": {
     "OpenDesign-MCP": {
       "command": "npx",
-      "args": ["-y", "opendesign-mcp"]
+      "args": ["-y", "@mishafyi/opendesign-mcp"]
     }
   }
 }
@@ -76,7 +76,7 @@ Find a date range picker I can install, and add the best one.
 <summary><strong>📱 Claude Code</strong></summary>
 
 ```bash
-claude mcp add OpenDesign-MCP -- npx -y opendesign-mcp
+claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 ```
 
 Claude Code's server names allow only letters, numbers, hyphens and underscores, hence `OpenDesign-MCP`.
@@ -95,7 +95,7 @@ Add to `~/.cursor/mcp.json`:
   "mcpServers": {
     "OpenDesign-MCP": {
       "command": "npx",
-      "args": ["-y", "opendesign-mcp"]
+      "args": ["-y", "@mishafyi/opendesign-mcp"]
     }
   }
 }
@@ -115,7 +115,7 @@ Add to `.mcp.json` at the root of your workspace, VS Code's portable format:
   "mcpServers": {
     "OpenDesign-MCP": {
       "command": "npx",
-      "args": ["-y", "opendesign-mcp"]
+      "args": ["-y", "@mishafyi/opendesign-mcp"]
     }
   }
 }
@@ -135,7 +135,7 @@ Add to your Zed `settings.json`:
   "context_servers": {
     "OpenDesign-MCP": {
       "command": "npx",
-      "args": ["-y", "opendesign-mcp"],
+      "args": ["-y", "@mishafyi/opendesign-mcp"],
       "env": {}
     }
   }
