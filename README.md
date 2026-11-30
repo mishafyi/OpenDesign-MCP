@@ -1,35 +1,178 @@
+<div align="center">
+
 # OpenDesign MCP
 
-An MCP server that finds a UI component to install instead of writing one. Its tool, `search_components`, searches an
-index of every item of every [shadcn](https://ui.shadcn.com) partner registry that publishes an index, the
-[21st.dev](https://21st.dev) marketplace with each component's bookmarks, and [UIverse.io](https://uiverse.io)'s
-copy-paste CSS and Tailwind elements with their favorites.
+### One search across shadcn's partner registries, 21st.dev and UIverse.
 
-## Install
+**Building UI with an agent? Let it install a component someone already built, before it writes one.**
+
+[![npm version](https://img.shields.io/npm/v/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/opendesign-mcp)
+[![MCP tools](https://img.shields.io/badge/MCP-1_tool-5c4ee5?style=flat-square)](#️-available-tools)
+[![Node.js](https://img.shields.io/node/v/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
+[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
+
+[Quick Start](#-quick-start) · [Installation](#-installation) · [Usage](#-usage-examples) · [Tools](#️-available-tools) · [The Index](#️-the-index) · [Development](#-development)
+
+<code>npx -y opendesign-mcp</code>
+
+<br />
+
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP: 181,442 components in one search across shadcn, 21st.dev and UIverse, each with how to install it" width="1200" />
+
+</div>
+
+---
+
+An MCP server that finds a UI component to install before your agent writes one. Its tool, `search_components`,
+searches an index of 181,442 components that ships with the package: every item of every
+[shadcn](https://ui.shadcn.com) partner registry that publishes an index, the [21st.dev](https://21st.dev) marketplace
+with each component's bookmarks, and [UIverse.io](https://uiverse.io)'s copy-paste CSS and Tailwind elements with their
+favorites. Each result says how it installs.
+
+## 🚀 Quick Start
+
+### Claude Code
 
 ```bash
 claude mcp add OpenDesign-MCP -- npx -y opendesign-mcp
 ```
 
-Other MCP clients run `npx -y opendesign-mcp` over stdio. It needs Node 24 or later.
+### Claude Desktop
 
-## search_components
+Add this to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or
+`%APPDATA%\Claude\claude_desktop_config.json` (Windows):
 
-`search_components(query, source?, type?, limit?)` returns the items whose row holds every word of `query`, in any
-case and order, as `rg -i` matches them. Results come per source: items with the words in their name first, then the
-most bookmarked (21st.dev) or favorited (UIverse), `limit` of each (10 when unset, at most 50). `source` keeps one
-source (`shadcn`, `21st` or `uiverse`); `type` keeps the items whose kind contains it (`registry:block`, `ui`,
-`loader`…). Each result says how it installs:
+```json
+{
+  "mcpServers": {
+    "OpenDesign-MCP": {
+      "command": "npx",
+      "args": ["-y", "opendesign-mcp"]
+    }
+  }
+}
+```
 
-- shadcn partner registries: `npx shadcn@latest add @namespace/item`; `npx shadcn@latest view @namespace/item`
-  shows its files first.
+It needs Node.js 24 or later.
+
+### Ask your agent
+
+```text
+Find a date range picker I can install, and add the best one.
+```
+
+## ✨ Features
+
+- 🔍 **One search, three sources**: shadcn partner registries, 21st.dev and UIverse, each source's results apart
+- 📦 **How to install**: `npx shadcn@latest add` for shadcn and 21st.dev items, the page to copy from for UIverse
+- ⭐ **Ranked**: items with the words in their name first, then the most bookmarked (21st.dev) or favorited (UIverse)
+- 🧭 **Filters**: one source, or one kind of item (`registry:block`, `ui`, `loader`…)
+- 📴 **Offline**: the index ships with the package, so a search makes no network request
+- 🗂️ **Greppable**: the index is plain TSV, and the server's instructions name its folder
+
+## 📦 Installation
+
+<details>
+<summary><strong>📱 Claude Code</strong></summary>
+
+```bash
+claude mcp add OpenDesign-MCP -- npx -y opendesign-mcp
+```
+
+Claude Code's server names allow only letters, numbers, hyphens and underscores, hence `OpenDesign-MCP`.
+
+[📖 Claude Code MCP docs](https://docs.anthropic.com/en/docs/claude-code/mcp)
+
+</details>
+
+<details>
+<summary><strong>🖱️ Cursor</strong></summary>
+
+Add to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "OpenDesign-MCP": {
+      "command": "npx",
+      "args": ["-y", "opendesign-mcp"]
+    }
+  }
+}
+```
+
+[📖 Cursor MCP docs](https://docs.cursor.com/context/mcp)
+
+</details>
+
+<details>
+<summary><strong>🔷 VS Code</strong></summary>
+
+Add to `.mcp.json` at the root of your workspace, VS Code's portable format:
+
+```json
+{
+  "mcpServers": {
+    "OpenDesign-MCP": {
+      "command": "npx",
+      "args": ["-y", "opendesign-mcp"]
+    }
+  }
+}
+```
+
+[📖 VS Code MCP docs](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
+
+</details>
+
+<details>
+<summary><strong>⚡ Zed</strong></summary>
+
+Add to your Zed `settings.json`:
+
+```json
+{
+  "context_servers": {
+    "OpenDesign-MCP": {
+      "command": "npx",
+      "args": ["-y", "opendesign-mcp"],
+      "env": {}
+    }
+  }
+}
+```
+
+[📖 Zed MCP docs](https://zed.dev/docs/ai/mcp)
+
+</details>
+
+## 💬 Usage Examples
+
+```
+"Find a file upload component with drag and drop"
+"Is there a shadcn block for a pricing table?"
+"Show 21st.dev's most bookmarked hero sections"
+"Find a toggle switch on UIverse"
+"Search for a motion carousel, blocks only"
+```
+
+## 🛠️ Available Tools
+
+| Tool | Returns |
+|------|---------|
+| `search_components` | The components whose row holds every word of `query`, in any case and order, per source: those with the words in their name (a UIverse element's type) first, then the most bookmarked (21st.dev) or favorited (UIverse), `limit` of each (10 when unset, at most 50). `source` keeps one source (`shadcn`, `21st` or `uiverse`); `type` keeps the items whose kind contains it (`registry:block`, `ui`, `loader`…) |
+
+Each source's results say how its items install:
+
+- shadcn partner registries: `npx shadcn@latest add @namespace/item`; `npx shadcn@latest view @namespace/item` shows
+  its files first.
 - 21st.dev: `npx shadcn@latest add "https://21st.dev/r/<author>/<slug>?api_key=$API_KEY_21ST"`, with a 21st API key
   from https://21st.dev/mcp. Free accounts get a few installs a day.
 - UIverse: not shadcn. Copy the element's code from its page.
 
 For a search the parameters can't express, the server's instructions name the folder of the TSVs below, for grep.
 
-## The index
+## 🗂️ The Index
 
 | File | Rows | Rebuilt by |
 |---|---|---|
@@ -43,7 +186,7 @@ A refresh runs them top to bottom; commit the data, and the diff shows what each
 scripts retry 408, 413, 429 and 5xx answers and network errors with backoff, honoring Retry-After (got), and the
 21st.dev sweep asks once a second.
 
-### Coverage on 2026-11-29
+### 📊 Coverage on 2026-11-29
 
 | | Count |
 |---|---:|
@@ -55,7 +198,7 @@ scripts retry 408, 413, 429 and 5xx answers and network errors with backoff, hon
 | UIverse elements, by 1,144 authors, of 4,513 listed | 4,386 |
 | **Total** | **181,442** |
 
-### How each source is read
+### 🔎 How each source is read
 
 **shadcn partners.** The directory gives each partner's item URL template. The index is `{base}/registry.json` by
 convention, but partners also publish it in the parent folder, as an `all` item whose `registryDependencies` list the
@@ -77,8 +220,7 @@ them, which answers 429 when read directly; items of registries read directly sh
 from `demos.list`, the tRPC endpoint its pages call: `{sortBy, limit, cursor}`, 200 items an answer. The recommended
 order reaches components the date order misses (285 on 2026-11-29), and the bookmarks, likes and downloads orders reach
 none beyond those, so date and recommended are swept, each until it stops adding; paging by `offset` instead stops at
-about 200 items a sort order. 21st.dev counts 12,000+
-items in its catalog, templates and themes among them.
+about 200 items a sort order. 21st.dev counts 12,000+ items in its catalog, templates and themes among them.
 
 **UIverse.** Every scripted request (curl, node, a headless browser) gets Cloudflare's challenge page, and the
 open-source mirror, [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy), has no metrics and stopped in September
@@ -86,11 +228,39 @@ open-source mirror, [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy), h
 an answer, no metrics) and reads each element's favorites and views from its metadata loader, 4 requests at a time. The
 listing reorders as elements are added, so a sweep finds about 97% of them; its promo slots are skipped.
 
-## Publishing
+## 🧪 Development
 
-Raise `version` in `package.json`, then `npm publish`, which builds `dist/` and ships it with `data/`.
+```bash
+git clone https://github.com/mishafyi/OpenDesign-MCP.git
+cd OpenDesign-MCP
+npm install
+npm run build                  # tsc into dist/
 
-## License
+# Run your build in Claude Code in place of the npm package
+claude mcp add OpenDesign-MCP -- node "$PWD/dist/index.js"
 
-The code is MIT. The index lists the names, descriptions and links each source publishes; each component belongs to its
-author, under its own license.
+# Call the built server without an MCP client
+npx -y @modelcontextprotocol/inspector --cli node dist/index.js --method tools/call \
+  --tool-name search_components --tool-args-json '{"query":"date range picker","limit":2}'
+```
+
+A release raises `version` in `package.json`, then runs `npm publish`, which builds `dist/` and ships it with `data/`.
+
+## 🤝 Contributing
+
+Contributions are welcome:
+
+1. **Fork** the repository
+2. **Create** a feature branch: `git checkout -b feature/amazing-feature`
+3. **Commit** your changes: `git commit -m 'Add amazing feature'`
+4. **Push** to the branch: `git push origin feature/amazing-feature`
+5. **Open** a Pull Request
+
+## 📄 License
+
+The code is MIT: see [LICENSE](LICENSE). The index lists the names, descriptions and links each source publishes; each
+component belongs to its author, under its own license.
+
+## ⚠️ Disclaimer
+
+This project is not affiliated with or endorsed by shadcn, 21st.dev or UIverse.
