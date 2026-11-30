@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** · [日本語](README-ja.md) · [한국어](README-ko.md) · [简体中文](README-zh-CN.md)
+
 # OpenDesign MCP
 
 ### One search across shadcn's partner registries, 21st.dev and UIverse.
@@ -223,8 +225,8 @@ none beyond those, so date and recommended are swept, each until it stops adding
 about 200 items a sort order. 21st.dev counts 12,000+ items in its catalog, templates and themes among them.
 
 **UIverse.** Every scripted request (curl, node, a headless browser) gets Cloudflare's challenge page, and the
-open-source mirror, [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy), has no metrics and stopped in September
-2024. So `fetch-uiverse.mjs` runs in the console of a browser that has passed the challenge: it lists `/elements` (35
+open-source mirror, [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy), has no metrics and stopped in
+September 2024. So `fetch-uiverse.mjs` runs in the console of a browser that has passed the challenge: it lists `/elements` (35
 an answer, no metrics) and reads each element's favorites and views from its metadata loader, 4 requests at a time. The
 listing reorders as elements are added, so a sweep finds about 97% of them; its promo slots are skipped.
 
