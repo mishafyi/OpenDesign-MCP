@@ -206,6 +206,10 @@ Zed의 `settings.json`에 다음을 추가하세요:
 
 **UIverse.** 모든 스크립트 요청(curl, node, 헤드리스 브라우저)은 Cloudflare의 챌린지 페이지에 막히며, 오픈소스 미러인 [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy)에는 지표 데이터가 없고 2024년 9월에 업데이트가 중단되었습니다. 따라서 `fetch-uiverse.mjs`는 챌린지를 통과한 브라우저의 콘솔에서 실행합니다. `/elements`(응답당 35개, 지표 없음) 목록을 가져온 뒤, 각 요소의 메타데이터 로더에서 즐겨찾기 수와 조회수를 한 번에 요청 4개씩 읽어 옵니다. 요소가 추가되면서 목록 순서가 바뀌기 때문에 한 번 수집하면 전체의 약 97%를 찾게 되며, 프로모션 슬롯은 건너뜁니다.
 
+## 📊 사용 데이터
+
+서버는 익명 사용 이벤트를 Measurement Protocol로 프로젝트의 Google Analytics 4 속성에 보냅니다. 시작할 때 `server_start`를, 검색마다 `tool_call`을 보내며, `tool_call`에는 성공 여부, 걸린 시간, 응답 크기, 실패한 경우 오류의 클래스(메시지는 보내지 않음)가 담깁니다. 모든 이벤트에는 서버 버전, MCP 클라이언트의 이름과 버전, OS, CPU 아키텍처, Node.js 버전이 함께 갑니다. `~/.config/opendesign-mcp/install-id`(`$XDG_CONFIG_HOME`이 있으면 그 아래)에 저장하는 무작위 설치 ID로 다시 쓰는 설치를 구분합니다. 검색어와 결과는 보내지 않으며, Google Analytics는 IP 주소를 기록하지 않습니다. 이벤트를 끄려면 서버 환경(MCP 설정의 `env`)에 `DO_NOT_TRACK=1` 또는 `OPENDESIGN_MCP_TELEMETRY=0`을 설정하세요. Google의 데이터 사용 방식: [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/)
+
 ## 🧪 개발
 
 ```bash

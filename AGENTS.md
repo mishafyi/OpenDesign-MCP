@@ -13,6 +13,7 @@ skills.sh.
 ```bash
 npm install
 npm run build          # tsc into dist/
+npm test               # src/telemetry.ts, the usage events (README.md, "Usage data")
 npx -y @modelcontextprotocol/inspector --cli node dist/index.js --method tools/call \
   --tool-name search_components --tool-args-json '{"query":"date range picker","limit":2}'
 ```

@@ -206,6 +206,10 @@ Zedの `settings.json` に以下を追加してください。
 
 **UIverse。** スクリプトによるリクエスト（curl、Node、ヘッドレスブラウザ）はすべてCloudflareのチャレンジページに阻まれ、オープンソースのミラーである [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) にはメトリクスがなく、2024年9月で更新が止まっています。そのため、`fetch-uiverse.mjs` はチャレンジを通過したブラウザのコンソール上で実行します。`/elements` を一覧取得し（1レスポンスあたり35件、メトリクスなし）、各要素のお気に入り数と閲覧数をメタデータローダーから同時に4リクエストずつ読み取ります。一覧は要素が追加されるたびに並び変わるため、1回の走査で約97%を取得できます。プロモーション枠はスキップされます。
 
+## 📊 利用データ
+
+サーバーは匿名の利用イベントを、Measurement Protocol でプロジェクトの Google Analytics 4 プロパティに送ります。起動時の `server_start` と、検索ごとの `tool_call` です。`tool_call` には成功したかどうか、かかった時間、回答のサイズ、失敗時はエラーのクラス（メッセージは送りません）が入ります。各イベントには、サーバーのバージョン、MCP クライアントの名前とバージョン、OS、CPU アーキテクチャ、Node.js のバージョンが付きます。`~/.config/opendesign-mcp/install-id`（`$XDG_CONFIG_HOME` があればその下）に保存するランダムなインストール ID で、繰り返し使うインストールを見分けます。検索語と結果は送らず、Google Analytics は IP アドレスを記録しません。イベントを止めるには、サーバーの環境（MCP 設定の `env`）で `DO_NOT_TRACK=1` か `OPENDESIGN_MCP_TELEMETRY=0` を設定してください。Google によるデータの使い方: [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/)
+
 ## 🧪 開発
 
 ```bash

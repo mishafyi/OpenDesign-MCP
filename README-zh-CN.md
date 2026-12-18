@@ -206,6 +206,10 @@ Claude Code 的服务器名称仅允许使用字母、数字、连字符和下�
 
 **UIverse。** 所有脚本化请求（无论是 curl、node 还是无头浏览器）都会触发 Cloudflare 的验证页面，而其开源镜像仓库 [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) 不包含统计指标，且已于 2024 年 9 月停止更新。因此，`fetch-uiverse.mjs` 需要在已通过验证的浏览器控制台中运行：它会遍历 `/elements` 列表（每次响应 35 个条目，不含指标数据），并通过元素的元数据加载器读取每个元素的收藏数和浏览量，每次并发 4 个请求。由于列表在有新元素添加时会重新排序，一次全量遍历大约能抓取到 97% 的元素；其中的推广位会被跳过。
 
+## 📊 使用数据
+
+服务器通过 Measurement Protocol 向项目的 Google Analytics 4 媒体资源发送匿名使用事件：启动时发送 `server_start`，每次搜索发送 `tool_call`，包含是否成功、耗时、回答大小，以及失败时错误的类别（从不包含错误消息）。每个事件都附带服务器版本、MCP 客户端的名称和版本、操作系统、CPU 架构和 Node.js 版本。保存在 `~/.config/opendesign-mcp/install-id`（设置了 `$XDG_CONFIG_HOME` 时位于其下）的随机安装 ID 用于区分再次使用的安装。查询和结果从不发送，Google Analytics 也不记录 IP 地址。要关闭这些事件，请在服务器环境（MCP 配置的 `env`）中设置 `DO_NOT_TRACK=1` 或 `OPENDESIGN_MCP_TELEMETRY=0`。Google 如何使用这些数据：[google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/)
+
 ## 🧪 开发
 
 ```bash

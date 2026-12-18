@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
+import { startTelemetry } from "./telemetry.js";
 
 /** A data file whose rows aren't the ones its fetch script writes. */
 class DataFileError extends Error {}
@@ -119,6 +122,13 @@ const server = new McpServer(
   },
 );
 
+const { trackTool } = startTelemetry({
+  version,
+  client: () => server.server.getClientVersion(),
+  env: process.env,
+  configDir: path.join(process.env["XDG_CONFIG_HOME"] ?? path.join(homedir(), ".config"), "opendesign-mcp"),
+});
+
 server.registerTool(
   "search_components",
   {
@@ -139,13 +149,13 @@ server.registerTool(
     }),
     annotations: { title: "Search UI components", readOnlyHint: true, openWorldHint: false },
   },
-  async ({ query, source, type, limit }) => {
+  trackTool("search_components", async ({ query, source, type, limit }) => {
     const words = query.split(/\s+/).map((word) => new RegExp(RegExp.escape(word), "i"));
     const sections = INDEX.filter((entry) => source === undefined || entry.key === source).map((entry) =>
       section(entry.source, entry.rows, words, type, limit ?? 10),
     );
     return { content: [{ type: "text", text: [`# Components matching "${query}"`, ...sections].join("\n\n") }] };
-  },
+  }),
 );
 
 await server.connect(new StdioServerTransport());

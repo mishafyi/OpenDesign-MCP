@@ -233,6 +233,17 @@ September 2024. So `fetch-uiverse.mjs` runs in the console of a browser that has
 an answer, no metrics) and reads each element's favorites and views from its metadata loader, 4 requests at a time. The
 listing reorders as elements are added, so a sweep finds about 97% of them; its promo slots are skipped.
 
+## 📊 Usage data
+
+The server sends anonymous usage events to the project's Google Analytics 4 property over the Measurement Protocol:
+`server_start` when it starts, and `tool_call` for each search, with whether it succeeded, how long it took, the
+answer's size and, for a failure, the error's class (never its message). Each event carries the server's version, the
+MCP client's name and version, the OS, the CPU architecture and the Node.js version. A random install ID, kept in
+`~/.config/opendesign-mcp/install-id` (under `$XDG_CONFIG_HOME` when it's set), tells returning installs apart. Queries
+and results are never sent, and Google Analytics doesn't log IP addresses. To turn the events off, set `DO_NOT_TRACK=1`
+or `OPENDESIGN_MCP_TELEMETRY=0` in the server's environment (the `env` of its MCP config entry). How Google uses this
+data: [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/).
+
 ## 🧪 Development
 
 ```bash
@@ -240,6 +251,7 @@ git clone https://github.com/mishafyi/OpenDesign-MCP.git
 cd OpenDesign-MCP
 npm install
 npm run build                  # tsc into dist/
+npm test                       # the usage events' tests
 
 # Run your build in Claude Code in place of the npm package
 claude mcp add OpenDesign-MCP -- node "$PWD/dist/index.js"
