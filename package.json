@@ -1,7 +1,7 @@
 {
   "name": "@mishafyi/opendesign-mcp",
-  "version": "0.2.0",
-  "description": "MCP server that searches every shadcn partner registry, the 21st.dev marketplace and UIverse.io for a UI component to install instead of writing one.",
+  "version": "0.2.1",
+  "description": "Let your AI coding agent install ready-made UI components instead of writing them: 181,442 from shadcn registries, 21st.dev and UIverse, searched offline.",
   "keywords": [
     "mcp",
     "mcp-server",
@@ -15,7 +15,13 @@
     "react",
     "tailwind",
     "claude-code",
-    "ai-agents"
+    "ai-agents",
+    "ui-components",
+    "component-library",
+    "cursor",
+    "claude",
+    "frontend",
+    "vibe-coding"
   ],
   "homepage": "https://github.com/mishafyi/OpenDesign-MCP#readme",
   "bugs": {

@@ -4,9 +4,9 @@
 
 # OpenDesign MCP
 
-### 一次搜索，遍历 shadcn 合作伙伴注册表、21st.dev 和 UIverse。
+### 让你的 AI 智能体安装现成的 UI 组件，而不是从头手写。
 
-**在用 AI 智能体构建 UI？在它从头手写之前，让它先安装别人已经造好的组件。**
+**一次搜索 shadcn、21st.dev 和 UIverse 上的 181,442 个组件。**
 
 [![npm version](https://img.shields.io/npm/v/@mishafyi/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@mishafyi/opendesign-mcp)
 [![MCP tools](https://img.shields.io/badge/MCP-1_tool-5c4ee5?style=flat-square)](#️-可用工具)
@@ -28,7 +28,7 @@
 
 ---
 
-这是一个 MCP 服务器，能在你的智能体自己编写 UI 组件之前，先找到可以直接安装的现成组件。它提供的工具 `search_components` 会搜索随包附带的 181,442 个组件索引：涵盖每一个公开了索引的 [shadcn](https://ui.shadcn.com) 合作伙伴注册表中的所有条目、[21st.dev](https://21st.dev) 市场上的组件及其书签数，以及 [UIverse.io](https://uiverse.io) 上可直接复制粘贴的 CSS 和 Tailwind 元素及其收藏数。每一条结果都会说明如何安装。
+让智能体做一个日期选择器、价格表或带动画的按钮，它会在别人已经做好的 181,442 个组件中搜索，然后直接安装一个，而不是自己从头写。索引涵盖每一个公开了索引的 [shadcn](https://ui.shadcn.com) 合作伙伴注册表、[21st.dev](https://21st.dev) 市场，以及 [UIverse.io](https://uiverse.io) 上可直接复制粘贴的 CSS 和 Tailwind 元素。索引随包附带，搜索不会发出任何网络请求，每一条结果都会说明如何安装。
 
 ## 🚀 快速开始
 

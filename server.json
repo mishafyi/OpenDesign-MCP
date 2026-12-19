@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.mishafyi/opendesign-mcp",
   "title": "OpenDesign MCP",
-  "description": "Search 181,442 UI components in shadcn registries, 21st.dev and UIverse, with how to install each",
+  "description": "Find ready-made UI components for your agent to install: 181K from shadcn, 21st.dev and UIverse",
   "repository": {
     "url": "https://github.com/mishafyi/OpenDesign-MCP",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@mishafyi/opendesign-mcp",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "transport": {
         "type": "stdio"
       }

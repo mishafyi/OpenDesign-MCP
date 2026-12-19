@@ -4,9 +4,9 @@
 
 # OpenDesign MCP
 
-### shadcnのパートナーレジストリ、21st.dev、UIverseを一括検索。
+### AIエージェントに、UIコンポーネントを書かせるのではなく既製のものをインストールさせましょう。
 
-**エージェントでUIを構築していますか？一からコードを書かせる前に、既存のコンポーネントをインストールさせましょう。**
+**shadcn、21st.dev、UIverseの181,442個のコンポーネントを一括検索。**
 
 [![npm version](https://img.shields.io/npm/v/@mishafyi/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@mishafyi/opendesign-mcp)
 [![MCP tools](https://img.shields.io/badge/MCP-1_tool-5c4ee5?style=flat-square)](#️-利用可能なツール)
@@ -28,7 +28,7 @@
 
 ---
 
-エージェントが一からUIコンポーネントを書く前に、インストールできる既存のコンポーネントを見つけるMCPサーバーです。搭載されているツール `search_components` は、パッケージに同梱された181,442個のコンポーネントのインデックスを検索します。インデックスを公開しているすべての [shadcn](https://ui.shadcn.com) パートナーレジストリの全アイテム、各コンポーネントのブックマーク数を含む [21st.dev](https://21st.dev) マーケットプレイス、そしてお気に入り数を含む [UIverse.io](https://uiverse.io) のコピー＆ペースト可能なCSSおよびTailwind要素が対象です。各検索結果にはインストール方法が含まれます。
+エージェントに日付ピッカー、料金表、アニメーション付きボタンを頼むと、誰かがすでに作った181,442個のコンポーネントから検索し、自分で書く代わりにインストールします。インデックスは、インデックスを公開しているすべての [shadcn](https://ui.shadcn.com) パートナーレジストリ、[21st.dev](https://21st.dev) マーケットプレイス、そして [UIverse.io](https://uiverse.io) のコピー＆ペースト可能なCSSおよびTailwind要素を網羅しています。パッケージに同梱されているため検索でネットワーク通信は発生せず、各検索結果にはインストール方法が含まれます。
 
 ## 🚀 クイックスタート
 

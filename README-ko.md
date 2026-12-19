@@ -4,9 +4,9 @@
 
 # OpenDesign MCP
 
-### shadcn 파트너 레지스트리, 21st.dev, UIverse를 한 번에 검색하세요.
+### AI 에이전트가 UI 컴포넌트를 직접 작성하는 대신, 이미 만들어진 컴포넌트를 설치하게 하세요.
 
-**에이전트로 UI를 만들고 계신가요? 직접 코드를 작성하기 전에 이미 만들어진 컴포넌트를 찾아 설치하게 하세요.**
+**shadcn, 21st.dev, UIverse의 컴포넌트 181,442개를 한 번에 검색하세요.**
 
 [![npm 버전](https://img.shields.io/npm/v/@mishafyi/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@mishafyi/opendesign-mcp)
 [![MCP 도구](https://img.shields.io/badge/MCP-1_tool-5c4ee5?style=flat-square)](#️-사용-가능한-도구)
@@ -28,7 +28,7 @@
 
 ---
 
-에이전트가 UI 컴포넌트를 직접 작성하기 전에 설치할 수 있는 컴포넌트를 찾아주는 MCP 서버입니다. 포함된 `search_components` 도구는 패키지와 함께 제공되는 181,442개의 컴포넌트 인덱스를 검색합니다. 여기에는 인덱스를 공개하는 모든 [shadcn](https://ui.shadcn.com) 파트너 레지스트리의 전체 항목, 각 컴포넌트의 북마크 수가 포함된 [21st.dev](https://21st.dev) 마켓플레이스, 그리고 즐겨찾기 수가 포함된 [UIverse.io](https://uiverse.io)의 복사·붙여넣기용 CSS 및 Tailwind 요소가 들어 있습니다. 각 검색 결과에는 설치 방법이 함께 안내됩니다.
+에이전트에게 날짜 선택기, 가격표, 애니메이션 버튼을 요청하면 이미 만들어진 컴포넌트 181,442개에서 검색해, 직접 작성하는 대신 설치합니다. 인덱스에는 인덱스를 공개하는 모든 [shadcn](https://ui.shadcn.com) 파트너 레지스트리, [21st.dev](https://21st.dev) 마켓플레이스, 그리고 [UIverse.io](https://uiverse.io)의 복사·붙여넣기용 CSS 및 Tailwind 요소가 들어 있습니다. 패키지에 함께 제공되므로 검색할 때 네트워크 요청이 없으며, 각 검색 결과에는 설치 방법이 함께 안내됩니다.
 
 ## 🚀 빠른 시작
 

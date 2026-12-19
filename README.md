@@ -4,9 +4,9 @@
 
 # OpenDesign MCP
 
-### One search across shadcn's partner registries, 21st.dev and UIverse.
+### Let your AI agent install a ready-made UI component instead of writing one.
 
-**Building UI with an agent? Let it install a component someone already built, before it writes one.**
+**181,442 components from shadcn, 21st.dev and UIverse, in one search.**
 
 [![npm version](https://img.shields.io/npm/v/@mishafyi/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@mishafyi/opendesign-mcp)
 [![MCP tools](https://img.shields.io/badge/MCP-1_tool-5c4ee5?style=flat-square)](#️-available-tools)
@@ -28,11 +28,11 @@
 
 ---
 
-An MCP server that finds a UI component to install before your agent writes one. Its tool, `search_components`,
-searches an index of 181,442 components that ships with the package: every item of every
-[shadcn](https://ui.shadcn.com) partner registry that publishes an index, the [21st.dev](https://21st.dev) marketplace
-with each component's bookmarks, and [UIverse.io](https://uiverse.io)'s copy-paste CSS and Tailwind elements with their
-favorites. Each result says how it installs.
+Ask your agent for a date picker, a pricing table or an animated button: it searches 181,442 components that people
+have already built and installs one, instead of writing its own. The index covers every
+[shadcn](https://ui.shadcn.com) partner registry that publishes one, the [21st.dev](https://21st.dev) marketplace and
+[UIverse.io](https://uiverse.io)'s copy-paste CSS and Tailwind elements. It ships with the package, so a search makes
+no network request, and each result says how it installs.
 
 ## 🚀 Quick Start
 
