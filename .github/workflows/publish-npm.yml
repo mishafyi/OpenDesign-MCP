@@ -27,4 +27,5 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - run: npm publish
+      # A version published by hand is left alone
+      - run: npm view "$(jq -r '"\(.name)@\(.version)"' package.json)" version || npm publish
