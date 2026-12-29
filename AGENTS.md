@@ -104,3 +104,9 @@ Glama (https://glama.ai/mcp/servers/mishafyi/OpenDesign-MCP) builds the server's
 admin Dockerfile tab: build steps `["npm ci", "npm run build"]`, CMD `["mcp-proxy", "--", "node", "dist/index.js"]`.
 After a release, Sync Server on the Repository tab rereads the repo, and the maintainer presses Build & Release on the
 Dockerfile tab, which tests and releases the new version.
+
+`agent-plugin/` is what the plugin stores of coding agents take: Claude's directory, Grok Build and Antigravity read the folder,
+`.claude-plugin/marketplace.json` lets Claude Code install it from this repo in one line, and Gemini CLI's gallery reads
+`gemini-extension.json`. `scripts/agent-plugin.ts` writes all of it but the folder's README from `package.json`, the skill and the logo;
+`npm version` runs it, and a test fails when something is stale. Check with `claude plugin validate ./agent-plugin`,
+`agy plugin validate --strict ./agent-plugin` and `gemini extensions validate .`

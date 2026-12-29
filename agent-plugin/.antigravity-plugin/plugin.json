@@ -1,0 +1,45 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "opendesign",
+  "displayName": "OpenDesign",
+  "version": "0.3.1",
+  "description": "One search over 181,000 UI components from shadcn registries, 21st.dev and UIverse, and 12,000 Swift packages, so your agent installs one instead of writing it.",
+  "author": {
+    "name": "MishaFYI",
+    "url": "https://github.com/mishafyi"
+  },
+  "homepage": "https://github.com/mishafyi/OpenDesign-MCP",
+  "repository": "https://github.com/mishafyi/OpenDesign-MCP",
+  "license": "MIT",
+  "keywords": [
+    "shadcn",
+    "shadcn-ui",
+    "shadcn-registry",
+    "21st-dev",
+    "uiverse",
+    "ui-components",
+    "react-components",
+    "component-library",
+    "react",
+    "tailwindcss",
+    "frontend",
+    "swiftui",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude-code",
+    "cursor",
+    "codex",
+    "ai-agents",
+    "agent-skills",
+    "claude",
+    "tailwind",
+    "vibe-coding"
+  ],
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Find a date range picker for shadcn/ui and install the best one",
+    "I need a bottom sheet in SwiftUI: is there a good package?",
+    "Find three animated loaders in plain CSS"
+  ]
+}

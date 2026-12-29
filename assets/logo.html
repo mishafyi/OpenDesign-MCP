@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- 400×400 logo in the family of Apple Docs 2.0 MCP's, for plugin stores: transparent around the window. Render: chrome --headless=new
+     --force-device-scale-factor=1 --default-background-color=00000000 --window-size=400,400 --screenshot=logo.png file://…/logo.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenDesign MCP logo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 400px; height: 400px; overflow: hidden; background: transparent; display: grid; place-items: center; }
+  .window { width: 340px; height: 340px; border-radius: 60px; background: #1c1c1e; border: 3px solid #3a3a3c; display: flex; flex-direction: column; overflow: hidden; }
+  .lights { height: 62px; display: flex; gap: 13px; align-items: center; padding: 6px 0 0 34px; border-bottom: 2px solid #2c2c2e; }
+  .lights i { width: 19px; height: 19px; border-radius: 50%; }
+  svg { flex: 1; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+  <svg viewBox="0 0 334 272" aria-hidden="true">
+    <g fill="none" stroke="#8e8e93" stroke-width="7"><rect x="54" y="34" width="104" height="92" rx="18"/><rect x="54" y="146" width="104" height="92" rx="18"/><rect x="178" y="146" width="104" height="92" rx="18"/></g>
+    <rect x="76" y="70" width="60" height="20" rx="10" fill="#8e8e93"/>
+    <g stroke="#8e8e93" stroke-width="9" stroke-linecap="round"><path d="M78 178 H134"/><path d="M78 204 H114"/></g>
+    <circle cx="230" cy="192" r="21" fill="none" stroke="#8e8e93" stroke-width="9" stroke-dasharray="92 40" stroke-linecap="round"/>
+    <rect x="174" y="30" width="112" height="100" rx="22" fill="#5ac8fa"/>
+    <path d="M206 80 L224 98 L256 62" fill="none" stroke="#1c1c1e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+</body>
+</html>

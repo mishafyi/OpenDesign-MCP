@@ -19,7 +19,7 @@ claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 ```
 
 Other clients take the same command in their MCP settings: `"command": "npx", "args": ["-y",
-"@mishafyi/opendesign-mcp"]`. It needs Node.js 24 or later, and no API key or account.
+"@mishafyi/opendesign-mcp"]`. It needs Node.js 22.18 or later, and no API key or account.
 
 ## Use
 
