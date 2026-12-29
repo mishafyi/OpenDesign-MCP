@@ -42,10 +42,11 @@
     "data/*.tsv"
   ],
   "engines": {
-    "node": ">=24"
+    "node": ">=22.18"
   },
   "scripts": {
     "build": "tsc",
+    "pretest": "npm run build",
     "test": "node --test test/*.test.ts",
     "prepublishOnly": "npm run build"
   },

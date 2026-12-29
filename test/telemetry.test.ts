@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport, McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { startTelemetry } from "../src/telemetry.ts";
+import { RESULTS, startTelemetry } from "../src/telemetry.ts";
 
 interface SentEvent {
   name: string;
@@ -52,18 +52,35 @@ describe("usage events", () => {
   });
 
   it("sends server_start with first_run 1, then 0 with the same stored install ID", async () => {
-    start({});
+    start({}).started();
     await until(() => events().length === 1);
-    start({});
+    start({}).started();
     await until(() => events().length === 2);
 
     const stored = (await readFile(path.join(configDir, "install-id"), "utf8")).trim();
     assert.deepEqual(bodies().map((body) => body.client_id), [stored, stored]);
     assert.deepEqual(events().map((event) => [event.name, event.params.first_run]), [["server_start", 1], ["server_start", 0]]);
     assert.partialDeepStrictEqual(events()[0]?.params, {
-      version: "9.9.9", os: process.platform, arch: process.arch, node: process.versions.node,
+      version: "9.9.9", os: process.platform, arch: process.arch, node: process.versions.node, client: "test-client",
+      time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
     assert.match(String(fetchMock.mock.calls[0]?.arguments[0]), /measurement_id=G-MK19QPSGJ2/);
+  });
+
+  it("sends nothing before a client has connected, and marks the maintainer's own events", async () => {
+    const own = start({ OPENDESIGN_MCP_TELEMETRY: "internal" });
+    await sleep(50);
+    assert.equal(fetchMock.mock.callCount(), 0);
+    own.started();
+    await until(() => events().length === 1);
+    assert.equal(events()[0]?.params.traffic_type, "internal");
+  });
+
+  it("sends how many results a search found, none too", async () => {
+    const { trackTool } = start({});
+    await trackTool("search_components", async () => ({ content: [], _meta: { [RESULTS]: 0 } }))();
+    await until(() => events().length === 1);
+    assert.equal(events()[0]?.params.results, 0);
   });
 
   it("counts a call made through the SDK by tool, success, duration, answer size and client, never its arguments", async () => {
@@ -99,12 +116,13 @@ describe("usage events", () => {
     const calls = events().filter((event) => event.name === "tool_call");
     assert.deepEqual(calls.map((event) => [event.params.ok, event.params.error_kind, event.params.error_type]),
       [[0, "tool_error", undefined], [0, "other", "DataFileError"]]);
+    assert.equal(events().filter((event) => event.name === "tool_failed").length, 2);
     assert.doesNotMatch(JSON.stringify(fetchMock.mock.calls.map((c) => c.arguments)), /secret-column/);
   });
 
   it("retries a failed send, then logs it with the request and status, never the API secret", async () => {
     fetchMock.mock.mockImplementation(async () => new Response("busy", { status: 503 }));
-    start({});
+    start({}).started();
     await until(() => errorLog.mock.calls.some((call) => call.arguments[0] === "Usage event not sent"));
     assert.equal(fetchMock.mock.callCount(), 3);
     assert.ok(errorLog.mock.calls.some((call) => call.arguments[0] === "Usage event failed, retrying"));

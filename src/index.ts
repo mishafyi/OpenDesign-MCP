@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
-import { startTelemetry } from "./telemetry.js";
+import { RESULTS, startTelemetry } from "./telemetry.js";
 
 /** A data file whose rows aren't the ones its fetch script writes. */
 class DataFileError extends Error {}
@@ -90,24 +90,29 @@ function cells(source: Source, row: string): (column: string) => string {
   };
 }
 
+function holdsEvery(row: string, words: readonly string[]): boolean {
+  const text = row.toLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
 /** One source's results: rows holding every word, those with the words in their name first, then the most popular. */
-function section(source: Source, rows: readonly string[], words: readonly RegExp[], type: string | undefined, limit: number): string {
+function section(source: Source, rows: readonly string[], words: readonly string[], type: string | undefined, limit: number): { found: number; text: string } {
   const hits = rows
-    .filter((row) => words.every((word) => word.test(row)))
+    .filter((row) => holdsEvery(row, words))
     .map((row) => cells(source, row))
     .filter((cell) => type === undefined || cell(source.typeColumn).toLowerCase().includes(type.toLowerCase()))
     .map((cell) => ({
       cell,
-      nameHits: words.filter((word) => word.test(cell(source.nameColumn))).length,
+      nameHits: words.filter((word) => cell(source.nameColumn).toLowerCase().includes(word)).length,
       popularity: source.popularityColumn === null ? 0 : Number(cell(source.popularityColumn)),
     }))
     .toSorted((a, b) => b.nameHits - a.nameHits || b.popularity - a.popularity);
-  if (hits.length === 0) return `## ${source.title}: no matches`;
-  return [
+  if (hits.length === 0) return { found: 0, text: `## ${source.title}: no matches` };
+  return { found: hits.length, text: [
     `## ${source.title}: ${hits.length.toLocaleString("en-US")} matches${hits.length > limit ? `, the first ${limit}` : ""}`,
     `Install: ${source.install}`,
     ...hits.slice(0, limit).map(({ cell }) => `- ${source.line(cell)}`),
-  ].join("\n");
+  ].join("\n") };
 }
 
 const server = new McpServer(
@@ -122,7 +127,7 @@ const server = new McpServer(
   },
 );
 
-const { trackTool } = startTelemetry({
+const { trackTool, started } = startTelemetry({
   version,
   client: () => server.server.getClientVersion(),
   env: process.env,
@@ -150,12 +155,16 @@ server.registerTool(
     annotations: { title: "Search UI components", readOnlyHint: true, openWorldHint: false },
   },
   trackTool("search_components", async ({ query, source, type, limit }) => {
-    const words = query.split(/\s+/).map((word) => new RegExp(RegExp.escape(word), "i"));
+    const words = query.toLowerCase().split(/\s+/);
     const sections = INDEX.filter((entry) => source === undefined || entry.key === source).map((entry) =>
       section(entry.source, entry.rows, words, type, limit ?? 10),
     );
-    return { content: [{ type: "text", text: [`# Components matching "${query}"`, ...sections].join("\n\n") }] };
+    return {
+      content: [{ type: "text", text: [`# Components matching "${query}"`, ...sections.map(({ text }) => text)].join("\n\n") }],
+      _meta: { [RESULTS]: sections.reduce((sum, { found }) => sum + found, 0) },
+    };
   }),
 );
 
+server.server.oninitialized = started;
 await server.connect(new StdioServerTransport());
