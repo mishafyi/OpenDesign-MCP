@@ -237,7 +237,7 @@ agy mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp        # Antigravi
 
 ## 📊 使用数据
 
-服务器会通过 Measurement Protocol 向项目的 Google Analytics 4 媒体资源发送匿名使用事件：客户端连接时发送一次 `server_start`，每次搜索发送一次 `tool_call`，记录是否成功、耗时、响应大小、找到的组件数量，以及失败时的错误类别（绝不包含错误信息内容）；失败的搜索还会额外发送一次 `tool_failed`。每个事件携带服务器版本号、MCP 客户端名称和版本、操作系统、CPU 架构、Node.js 版本以及系统时区和语言。一个保存在 `~/.config/opendesign-mcp/install-id`（若设置了 `$XDG_CONFIG_HOME` 则位于其下）的随机安装 ID 用于区分重复使用的安装实例。查询词和搜索结果绝不会被发送，且 Google Analytics 不会记录 IP 地址。如需关闭数据上报，请在服务器环境变量（MCP 配置项中的 `env`）中设置 `DO_NOT_TRACK=1` 或 `OPENDESIGN_MCP_TELEMETRY=0`。关于 Google 如何使用这些数据，请参阅 [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/)。
+服务器会通过 Measurement Protocol 向项目的 Google Analytics 4 媒体资源发送匿名使用事件：客户端连接时发送一次 `server_start`，每次调用发送一次 `tool_call`，记录工具名称、是否成功、耗时、响应大小、找到的组件数量，以及失败时的错误类及其类型（绝不包含错误信息内容）；失败的调用还会额外发送一次 `tool_failed`。每个事件携带服务器版本号、MCP 客户端名称和版本、操作系统、CPU 架构、Node.js 版本以及系统时区和语言。一个保存在 `~/.config/opendesign-mcp/install-id`（若设置了 `$XDG_CONFIG_HOME` 则位于其下）的随机安装 ID 用于区分重复使用的安装实例。查询词和搜索结果绝不会被发送，且 Google Analytics 不会记录 IP 地址。如需关闭数据上报，请在服务器环境变量（MCP 配置项中的 `env`）中设置 `DO_NOT_TRACK=1` 或 `OPENDESIGN_MCP_TELEMETRY=0`。关于 Google 如何使用这些数据，请参阅 [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/)。
 
 ## 🧪 开发
 

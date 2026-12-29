@@ -138,7 +138,7 @@ const server = new McpServer(
   },
 );
 
-const { trackTool, started } = startTelemetry({
+const { trackTool, started, watch } = startTelemetry({
   version,
   client: () => server.server.getClientVersion(),
   env: process.env,
@@ -178,4 +178,4 @@ server.registerTool(
 );
 
 server.server.oninitialized = started;
-await server.connect(new StdioServerTransport());
+await server.connect(watch(new StdioServerTransport()));

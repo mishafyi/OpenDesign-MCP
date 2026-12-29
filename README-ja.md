@@ -233,7 +233,7 @@ agy mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp        # Antigravi
 
 ## 📊 利用データ
 
-本サーバーは、Measurement Protocol を通じてプロジェクトの Google Analytics 4 プロパティに匿名の利用イベントを送信します。クライアント接続時に `server_start` を 1 回、各検索時に `tool_call` を送信し、成否、所要時間、レスポンスサイズ、見つかったコンポーネント数、失敗時のエラークラス（エラーメッセージ自体は送信しません）を記録します。失敗した検索は `tool_failed` としても送信されます。各イベントには、サーバーのバージョン、MCP クライアントの名前とバージョン、OS、CPU アーキテクチャ、Node.js バージョン、システムのタイムゾーンと言語が含まれます。再訪インストールを区別するため、`~/.config/opendesign-mcp/install-id`（`$XDG_CONFIG_HOME` が設定されている場合はその配下）にランダムなインストール ID を保存します。検索クエリや検索結果は一切送信されず、Google Analytics は IP アドレスを記録しません。イベント送信を無効にするには、サーバーの環境変数（MCP 設定エントリの `env`）に `DO_NOT_TRACK=1` または `OPENDESIGN_MCP_TELEMETRY=0` を設定してください。Google によるデータの取り扱いについては [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/) をご覧ください。
+本サーバーは、Measurement Protocol を通じてプロジェクトの Google Analytics 4 プロパティに匿名の利用イベントを送信します。クライアント接続時に `server_start` を 1 回、呼び出しごとに `tool_call` を送信し、ツール名、成否、所要時間、レスポンスサイズ、見つかったコンポーネント数、失敗時のエラーのクラスと種別（エラーメッセージ自体は送信しません）を記録します。失敗した呼び出しは `tool_failed` としても送信されます。各イベントには、サーバーのバージョン、MCP クライアントの名前とバージョン、OS、CPU アーキテクチャ、Node.js バージョン、システムのタイムゾーンと言語が含まれます。再訪インストールを区別するため、`~/.config/opendesign-mcp/install-id`（`$XDG_CONFIG_HOME` が設定されている場合はその配下）にランダムなインストール ID を保存します。検索クエリや検索結果は一切送信されず、Google Analytics は IP アドレスを記録しません。イベント送信を無効にするには、サーバーの環境変数（MCP 設定エントリの `env`）に `DO_NOT_TRACK=1` または `OPENDESIGN_MCP_TELEMETRY=0` を設定してください。Google によるデータの取り扱いについては [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/) をご覧ください。
 
 ## 🧪 開発
 

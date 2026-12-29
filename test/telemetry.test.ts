@@ -47,6 +47,8 @@ describe("usage events", () => {
     const handler = async (): Promise<{ content: [] }> => ({ content: [] });
     assert.equal(start({ DO_NOT_TRACK: "1" }).trackTool("search_components", handler), handler);
     assert.equal(start({ OPENDESIGN_MCP_TELEMETRY: "0" }).trackTool("search_components", handler), handler);
+    const [transport] = InMemoryTransport.createLinkedPair();
+    assert.equal(start({ DO_NOT_TRACK: "1" }).watch(transport), transport);
     await sleep(50);
     assert.equal(fetchMock.mock.callCount(), 0);
   });
@@ -101,6 +103,30 @@ describe("usage events", () => {
     });
     assert.equal(typeof call?.params.duration_ms, "number");
     assert.equal(call?.params.error_kind, undefined);
+    assert.doesNotMatch(JSON.stringify(fetchMock.mock.calls.map((c) => c.arguments)), /secret-query/);
+    await sdkClient.close();
+  });
+
+  it("counts the calls the SDK refuses before a tool runs, each call once, and never their arguments", async () => {
+    const server = new McpServer({ name: "opendesign", version: "test" });
+    const { trackTool, watch } = startTelemetry({ version: "9.9.9", client: () => server.server.getClientVersion(), env: {}, configDir });
+    server.registerTool("search_components", { inputSchema: z.object({ query: z.string().max(20) }) }, trackTool("search_components",
+      async ({ query }) => ({ content: [{ type: "text", text: `components for ${query}` }] })));
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const sdkClient = new Client({ name: "claude-code", version: "3.1.0" });
+    await Promise.all([server.connect(watch(serverSide)), sdkClient.connect(clientSide)]);
+
+    assert.equal((await sdkClient.callTool({ name: "search_components", arguments: { query: "date picker" } })).isError, undefined);
+    assert.equal((await sdkClient.callTool({ name: "search_components", arguments: { query: "secret-query, far too long" } })).isError, true);
+    await assert.rejects(sdkClient.callTool({ name: "search_icons", arguments: { query: "secret-query" } }), /not found/);
+    await until(() => events().length === 5);
+    assert.deepEqual(events().map(({ name, params }) => [name, params.tool, params.ok, params.error_kind]), [
+      ["tool_call", "search_components", 1, undefined],
+      ["tool_call", "search_components", 0, "invalid_input"], ["tool_failed", "search_components", 0, "invalid_input"],
+      ["tool_call", "search_icons", 0, "unknown_name"], ["tool_failed", "search_icons", 0, "unknown_name"],
+    ]);
+    assert.equal(events()[1]?.params.client, "claude-code");
+    assert.equal(typeof events()[1]?.params.duration_ms, "number");
     assert.doesNotMatch(JSON.stringify(fetchMock.mock.calls.map((c) => c.arguments)), /secret-query/);
     await sdkClient.close();
   });

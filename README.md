@@ -268,14 +268,15 @@ they were.
 ## 📊 Usage data
 
 The server sends anonymous usage events to the project's Google Analytics 4 property over the Measurement Protocol:
-`server_start` once a client has connected, and `tool_call` for each search, with whether it succeeded, how long it took,
-the answer's size, how many components it found and, for a failure, the error's class (never its message); a failed
-search is sent a second time as `tool_failed`. Each event carries the server's version, the MCP client's name and
-version, the OS, the CPU architecture, the Node.js version, and the system's time zone and language. A random install ID, kept in
-`~/.config/opendesign-mcp/install-id` (under `$XDG_CONFIG_HOME` when it's set), tells returning installs apart. Queries
-and results are never sent, and Google Analytics doesn't log IP addresses. To turn the events off, set `DO_NOT_TRACK=1`
-or `OPENDESIGN_MCP_TELEMETRY=0` in the server's environment (the `env` of its MCP config entry). How Google uses this
-data: [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/).
+`server_start` once a client has connected, and `tool_call` for each call, with the tool's name, whether it succeeded,
+how long it took, the answer's size, how many components it found and, for a failure, the error's class and kind (never
+its message); a failed call is sent a second time as `tool_failed`. Each event carries the server's version, the MCP
+client's name and version, the OS, the CPU architecture, the Node.js version, and the system's time zone and language. A
+random install ID, kept in `~/.config/opendesign-mcp/install-id` (under `$XDG_CONFIG_HOME` when it's set), tells
+returning installs apart. Queries and results are never sent, and Google Analytics doesn't log IP addresses. To turn the
+events off, set `DO_NOT_TRACK=1` or `OPENDESIGN_MCP_TELEMETRY=0` in the server's environment (the `env` of its MCP
+config entry). How Google uses this data:
+[google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/).
 
 ## 🧪 Development
 

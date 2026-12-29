@@ -237,7 +237,7 @@ agy mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp        # Antigravi
 
 ## 📊 사용 데이터
 
-이 서버는 Measurement Protocol을 통해 프로젝트의 Google Analytics 4 속성으로 익명 사용 이벤트를 전송합니다. 클라이언트가 연결되면 `server_start`를 한 번 전송하고, 각 검색마다 성공 여부, 소요 시간, 응답 크기, 찾은 컴포넌트 수, 그리고 실패 시 오류 클래스(오류 메시지는 절대 전송하지 않음)를 담아 `tool_call`을 전송합니다. 실패한 검색은 `tool_failed`로 한 번 더 전송됩니다. 각 이벤트에는 서버 버전, MCP 클라이언트 이름 및 버전, OS, CPU 아키텍처, Node.js 버전, 시스템의 시간대와 언어가 포함됩니다. 재방문 설치를 구분하기 위해 `~/.config/opendesign-mcp/install-id`(`$XDG_CONFIG_HOME`이 설정된 경우 그 하위 경로)에 무작위 설치 ID를 저장합니다. 검색어와 검색 결과는 절대 전송되지 않으며, Google Analytics는 IP 주소를 기록하지 않습니다. 이벤트 전송을 끄려면 서버 환경(MCP 설정 항목의 `env`)에 `DO_NOT_TRACK=1` 또는 `OPENDESIGN_MCP_TELEMETRY=0`을 설정하세요. Google의 데이터 사용 방식: [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/).
+이 서버는 Measurement Protocol을 통해 프로젝트의 Google Analytics 4 속성으로 익명 사용 이벤트를 전송합니다. 클라이언트가 연결되면 `server_start`를 한 번 전송하고, 호출할 때마다 도구 이름, 성공 여부, 소요 시간, 응답 크기, 찾은 컴포넌트 수, 그리고 실패 시 오류 클래스와 유형(오류 메시지는 절대 전송하지 않음)을 담아 `tool_call`을 전송합니다. 실패한 호출은 `tool_failed`로 한 번 더 전송됩니다. 각 이벤트에는 서버 버전, MCP 클라이언트 이름 및 버전, OS, CPU 아키텍처, Node.js 버전, 시스템의 시간대와 언어가 포함됩니다. 재방문 설치를 구분하기 위해 `~/.config/opendesign-mcp/install-id`(`$XDG_CONFIG_HOME`이 설정된 경우 그 하위 경로)에 무작위 설치 ID를 저장합니다. 검색어와 검색 결과는 절대 전송되지 않으며, Google Analytics는 IP 주소를 기록하지 않습니다. 이벤트 전송을 끄려면 서버 환경(MCP 설정 항목의 `env`)에 `DO_NOT_TRACK=1` 또는 `OPENDESIGN_MCP_TELEMETRY=0`을 설정하세요. Google의 데이터 사용 방식: [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/).
 
 ## 🧪 개발
 
