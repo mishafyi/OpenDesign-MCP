@@ -1,0 +1,30 @@
+# A GitHub release publishes the package to npm. GitHub vouches for the owner (OIDC), so there is no token to keep:
+# https://docs.npmjs.com/trusted-publishers. The MCP Registry follows in publish-mcp.yml, which waits for npm.
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      # The tests run on the oldest Node the package takes: 0.2.1 couldn't search on 22, and only 24 had been tried
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm publish

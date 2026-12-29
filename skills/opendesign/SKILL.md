@@ -27,4 +27,6 @@ Other clients take the same command in their MCP settings: `"command": "npx", "a
   upload"); `source` keeps one source and `type` one kind of item.
 - A shadcn partner item installs with `npx shadcn@latest add <item>`, and `npx shadcn@latest view <item>` shows its
   files first. A 21st.dev item installs from its URL with a 21st API key. A UIverse element is copied from its page.
+- In an iOS or Mac app, look for Apple's own view first, then search with `source: "swift"`: Swift packages by GitHub
+  stars. Check the package's platforms on its Swift Package Index page before adding it.
 - For a search the parameters can't express, grep the index files whose folder the server's instructions name.
