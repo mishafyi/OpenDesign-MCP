@@ -33,7 +33,9 @@ gh run list --limit 4                        # both jobs; `gh workflow run publi
 ```
 
 Until npm knows the workflow, publish by hand before the release, `npm publish --userconfig ~/.npmrc-publish`: the job leaves
-a version that is on npm alone. npm ends such tokens in January 2027.
+a version that is on npm alone. npm takes minutes to process an upload: create the release once
+`npm view @mishafyi/opendesign-mcp@<version> version` answers, or the job tries to publish it again and fails. npm ends such tokens in
+January 2027.
 
 Glama (https://glama.ai/mcp/servers/mishafyi/OpenDesign-MCP) builds the server's Docker image with the settings on its
 admin Dockerfile tab: build steps `["npm ci", "npm run build"]`, CMD `["mcp-proxy", "--", "node", "dist/index.js"]`.
