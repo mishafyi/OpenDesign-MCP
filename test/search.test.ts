@@ -31,4 +31,9 @@ describe("search_components", () => {
   it("takes the signs of a regular expression as they are", async () => {
     assert.match(await search({ query: "(.*" }), /shadcn partner registries: no matches/);
   });
+
+  it("finds Swift packages, most starred first, only when asked for them", async () => {
+    assert.match(await search({ query: "confetti", source: "swift" }), /\n- https:\/\/github\.com\/simibac\/ConfettiSwiftUI · [\d,]+ stars/);
+    assert.doesNotMatch(await search({ query: "confetti" }), /Swift packages/);
+  });
 });
