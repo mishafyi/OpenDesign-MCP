@@ -41,7 +41,7 @@ export function Footer1({
     >
       <div className="flex flex-col gap-12 lg:gap-16 wrapper">
         <div className="flex w-full flex-col items-center gap-12 text-center">
-          <Link href="/" aria-label="Go to homepage">
+          <Link href="/">
             <Logo className="h-9 w-auto" />
           </Link>
 
