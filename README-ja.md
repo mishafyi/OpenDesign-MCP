@@ -12,13 +12,15 @@
 [![Glama](https://img.shields.io/badge/Glama-listed-0d1117?style=flat-square)](https://glama.ai/mcp/servers/mishafyi/OpenDesign-MCP)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP: shadcn、21st.dev、UIverse の 181,442 個のコンポーネントを 1 回で検索。それぞれのインストール方法も表示" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP: shadcn、21st.dev、UIverse の 20 万個のコンポーネントを 1 回で検索。それぞれのインストール方法も表示" width="1200" />
 
 <br />
 
 </div>
 
-エージェントが、[shadcn](https://ui.shadcn.com) のパートナーレジストリ、[21st.dev](https://21st.dev)、[UIverse](https://uiverse.io) の Web コンポーネント 181,442 個と、iOS・Mac アプリ用の Swift パッケージ 12,266 個を検索します。結果ごとにインストール方法が付きます。索引はパッケージに含まれるため、検索はオフラインで動きます。
+エージェントが、[shadcn](https://ui.shadcn.com) 本体とそのパートナーレジストリ、[21st.dev](https://21st.dev)、[UIverse](https://uiverse.io) の 20 万個を超える Web コンポーネントと、iOS・Mac アプリ用の Swift パッケージ 12,000 個を検索します。文章のままで検索でき、良いものから順に並び、候補を横に並べて見せます。結果ごとにインストール方法が付きます。
+
+**ブラウザで見る**: [opendesign.myclaudeapp.com](https://opendesign.myclaudeapp.com)。サイトやアプリに必要な 210 種類の部品について、おすすめの shadcn コンポーネントを実際に動く状態で確認できます。
 
 ## クイックスタート
 
@@ -31,9 +33,9 @@ claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 あとはエージェントに頼むだけです。
 
 ```text
-インストールできる日付範囲ピッカーを探して、いちばん良いものを追加して
-料金表の shadcn ブロックはある？
-21st.dev でブックマークの多いヒーローセクションを見せて
+インストールできる日付範囲ピッカーを探して、上位 3 つを並べて見せて
+年払いに切り替えられる料金カードで、すぐ使えるものはある？
+同じデザインでランディングページを作りたい。ヒーロー、料金、お客様の声、FAQ、フッターが必要
 紙吹雪の SwiftUI パッケージを探して
 ```
 
@@ -41,27 +43,22 @@ claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 
 ## ツール
 
-`search_components` は、`query` のすべての語を含むコンポーネントを探します。名前に語を含むものが先、次に人気順です。
-
-| パラメータ | 内容 |
+| ツール | 内容 |
 |---|---|
-| `query` | コンポーネントの種類や役割、ライブラリ、作者 |
-| `source` | `shadcn`、`21st`、`uiverse`、`swift` のいずれか。省略すると Web 向けの 3 つ |
-| `type` | 種類で絞り込み: `registry:block`、`ui`、`loader`、または Swift パッケージの GitHub トピック |
-| `limit` | ソースごとの件数。既定は 10、最大 50 |
-
-これで表せない検索のために、サーバーは索引の場所をエージェントに伝えます。grep できる TSV ファイルです。
+| `search_components` | 単語でも文章でも、必要なものに合うコンポーネントを良い順に探します。`source` で `shadcn`、`21st`、`uiverse`、`swift` のいずれかに、`type` で種類（`registry:block`、`ui`、`loader`、Swift パッケージの GitHub トピック）に絞れます |
+| `match_parts` | ページに必要な部品をすべて持つレジストリを探します。部品のデザインがそろいます |
+| `show_components` | 候補を 1 ページに並べ、画像または動くデモを表示します。画像はエージェントにも見せます |
 
 ## 索引
 
 | ソース | 件数 | 並び順 | インストール方法 |
 |---|---:|---|---|
-| shadcn パートナーレジストリ（613 中 557） | 167,189 | – | `npx shadcn@latest add @namespace/item` |
+| shadcn とそのパートナーレジストリ（740 中 680） | 189,000 | レジストリの GitHub プロジェクトのスター数 | `npx shadcn@latest add @namespace/item` |
 | 21st.dev | 9,867 | ブックマーク数 | `npx shadcn@latest add "<url>?api_key=$API_KEY_21ST"`（[21st の API キー](https://21st.dev/mcp)が必要。無料アカウントは 1 日数回まで） |
 | UIverse | 4,386 | お気に入り数 | 要素のページからコードをコピー |
-| [Swift Package Index](https://swiftpackageindex.com) | 12,266 | GitHub のスター数 | Xcode の **File › Add Package Dependencies** |
+| [Swift Package Index](https://swiftpackageindex.com) | 12,000 | GitHub のスター数 | Xcode の **File › Add Package Dependencies** |
 
-Web のソースは 2026 年 11 月 29 日、Swift パッケージは 12 月 28 日に取得しました。
+索引はパッケージに含まれるため、検索はオフラインで動きます。shadcn のレジストリと Swift パッケージは毎週月曜日に読み直します。21st.dev と UIverse は 2026 年 11 月 29 日に取得しました。新しいバージョンの最初の検索だけ、索引の準備に 5 秒ほどかかります。
 
 ## その他のクライアント
 

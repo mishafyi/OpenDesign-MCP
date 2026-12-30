@@ -12,13 +12,15 @@
 [![Glama](https://img.shields.io/badge/Glama-listed-0d1117?style=flat-square)](https://glama.ai/mcp/servers/mishafyi/OpenDesign-MCP)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP: shadcn, 21st.dev, UIverse의 컴포넌트 181,442개를 한 번에 검색하고 설치 방법까지 표시" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP: shadcn, 21st.dev, UIverse의 컴포넌트 20만 개를 한 번에 검색하고 설치 방법까지 표시" width="1200" />
 
 <br />
 
 </div>
 
-에이전트가 [shadcn](https://ui.shadcn.com) 파트너 레지스트리, [21st.dev](https://21st.dev), [UIverse](https://uiverse.io)의 웹 컴포넌트 181,442개와 iOS·Mac 앱용 Swift 패키지 12,266개를 검색합니다. 결과마다 설치 방법이 함께 나옵니다. 색인이 패키지에 들어 있어 오프라인에서도 검색됩니다.
+에이전트가 [shadcn](https://ui.shadcn.com) 자체와 파트너 레지스트리, [21st.dev](https://21st.dev), [UIverse](https://uiverse.io)의 웹 컴포넌트 20만 개 이상과 iOS·Mac 앱용 Swift 패키지 12,000개를 검색합니다. 문장 그대로 검색할 수 있고, 가장 좋은 것부터 나오며, 후보를 나란히 보여 줍니다. 결과마다 설치 방법이 함께 나옵니다.
+
+**브라우저에서 보기**: [opendesign.myclaudeapp.com](https://opendesign.myclaudeapp.com). 웹사이트나 앱에 필요한 210가지 부품마다 가장 좋은 shadcn 컴포넌트를 실제로 동작하는 모습으로 볼 수 있습니다.
 
 ## 빠른 시작
 
@@ -31,9 +33,9 @@ claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 그다음 에이전트에게 부탁하세요.
 
 ```text
-설치할 수 있는 날짜 범위 선택기를 찾아서 가장 좋은 것을 추가해 줘
-가격표용 shadcn 블록이 있어?
-21st.dev에서 북마크가 가장 많은 히어로 섹션을 보여 줘
+설치할 수 있는 날짜 범위 선택기를 찾아서 가장 좋은 세 개를 나란히 보여 줘
+연간 결제로 전환할 수 있는 요금 카드 중에 바로 쓸 수 있는 게 있어?
+한 가지 스타일로 랜딩 페이지가 필요해: 히어로, 요금, 후기, FAQ, 푸터
 색종이 효과용 SwiftUI 패키지를 찾아 줘
 ```
 
@@ -41,27 +43,22 @@ claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 
 ## 도구
 
-`search_components`는 `query`의 모든 단어가 들어 있는 컴포넌트를 찾습니다. 이름에 단어가 있는 것이 먼저, 그다음은 인기순입니다.
-
-| 매개변수 | 하는 일 |
+| 도구 | 하는 일 |
 |---|---|
-| `query` | 컴포넌트의 종류나 역할, 라이브러리, 작성자 |
-| `source` | `shadcn`, `21st`, `uiverse`, `swift` 중 하나. 생략하면 웹용 세 곳 |
-| `type` | 종류로 거르기: `registry:block`, `ui`, `loader`, 또는 Swift 패키지의 GitHub 토픽 |
-| `limit` | 소스별 결과 수. 기본 10, 최대 50 |
-
-이것으로 표현할 수 없는 검색을 위해 서버가 색인의 위치를 에이전트에 알려 줍니다. grep할 수 있는 TSV 파일입니다.
+| `search_components` | 단어나 문장으로 말한 필요에 맞는 컴포넌트를 가장 좋은 것부터 찾습니다. `source`는 `shadcn`, `21st`, `uiverse`, `swift` 중 하나로, `type`은 종류(`registry:block`, `ui`, `loader`, Swift 패키지의 GitHub 토픽)로 거릅니다 |
+| `match_parts` | 페이지에 필요한 부품을 모두 갖춘 레지스트리를 찾습니다. 부품의 디자인이 서로 맞습니다 |
+| `show_components` | 후보를 한 페이지에 모아 이미지나 동작하는 데모로 보여 줍니다. 이미지는 에이전트도 봅니다 |
 
 ## 색인
 
 | 소스 | 항목 수 | 정렬 기준 | 설치 방법 |
 |---|---:|---|---|
-| shadcn 파트너 레지스트리(613곳 중 557곳) | 167,189 | – | `npx shadcn@latest add @namespace/item` |
+| shadcn과 파트너 레지스트리(740곳 중 680곳) | 189,000 | 레지스트리 GitHub 프로젝트의 스타 수 | `npx shadcn@latest add @namespace/item` |
 | 21st.dev | 9,867 | 북마크 수 | `npx shadcn@latest add "<url>?api_key=$API_KEY_21ST"`([21st API 키](https://21st.dev/mcp) 필요, 무료 계정은 하루 몇 번까지) |
 | UIverse | 4,386 | 즐겨찾기 수 | 요소 페이지에서 코드 복사 |
-| [Swift Package Index](https://swiftpackageindex.com) | 12,266 | GitHub 스타 수 | Xcode의 **File › Add Package Dependencies** |
+| [Swift Package Index](https://swiftpackageindex.com) | 12,000 | GitHub 스타 수 | Xcode의 **File › Add Package Dependencies** |
 
-웹 소스는 2026년 11월 29일, Swift 패키지는 12월 28일에 읽었습니다.
+색인이 패키지에 들어 있어 오프라인에서도 검색됩니다. shadcn 레지스트리와 Swift 패키지는 매주 월요일에 다시 읽고, 21st.dev와 UIverse는 2026년 11월 29일에 읽었습니다. 새 버전의 첫 검색만 색인을 준비하느라 5초쯤 걸립니다.
 
 ## 다른 클라이언트
 

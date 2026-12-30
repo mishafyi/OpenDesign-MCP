@@ -4,15 +4,17 @@ Guidance for coding agents working in this repository.
 
 ## Project
 
-OpenDesign MCP: an MCP server (`src/index.ts`) whose one tool, `search_components`, searches the index in `data/`, TSV
-files the scripts in `scripts/` rebuild ("The index", below). `skills/opendesign/SKILL.md` is its skill for skills.sh.
+OpenDesign MCP: an MCP server (`src/index.ts`) that finds components in an index (`src/search.ts`), finds registries with all
+parts of a page (`match_parts`) and shows candidates side by side (`src/show.ts`). The index comes from the TSV files in `data/`,
+which the scripts in `scripts/` rebuild ("The index", below). `skills/opendesign/SKILL.md` is its skill for skills.sh. `site/` is
+https://opendesign.myclaudeapp.com ("The website").
 
 ## Checks
 
 ```bash
 npm install
 npm run build          # tsc into dist/
-npm test               # src/telemetry.ts, the usage events (README.md, "Usage data")
+npm test               # through a client; the first run sorts the index into the system's temporary folder
 npx -y @modelcontextprotocol/inspector --cli node dist/index.js --method tools/call \
   --tool-name search_components --tool-args-json '{"query":"date range picker","limit":2}'
 ```
@@ -22,28 +24,43 @@ npx -y @modelcontextprotocol/inspector --cli node dist/index.js --method tools/c
 | File | Rows | Rebuilt by |
 |---|---|---|
 | `data/shadcn-partners-directory.json` | shadcn's partner directory | `curl -sL https://ui.shadcn.com/r/registries.json -o data/shadcn-partners-directory.json` |
-| `data/shadcn-partners-components.tsv` | registry, name, type, description, add command | `node scripts/fetch-shadcn-partners.mjs` |
+| `data/shadcn-partners-components.tsv` | registry, name, type, description, the page that shows it; `shadcn` is shadcn's own | `node scripts/fetch-shadcn-partners.mjs` |
 | `data/shadcn-partners-unavailable.tsv` | each partner whose index couldn't be read, with the reason | the same |
+| `data/shadcn-registries.tsv` | registry, its GitHub repository, stars | `GITHUB_TOKEN=$(gh auth token) node scripts/fetch-registry-stars.mjs`, about 2 minutes |
 | `data/21st-dev-marketplace-components.tsv` | author, slug, name, description, kind, likes, bookmarks, downloads, views, tags, dependencies, license, URL | `node scripts/fetch-21st-dev-marketplace.mjs` |
 | `data/swift-packages.tsv` | owner, name, stars, last push, license, topics, description | `GITHUB_TOKEN=$(gh auth token) node scripts/fetch-swift-packages.mjs`, about 10 minutes |
 | `data/uiverse-components.tsv` | author, slug, type, theme, Tailwind or CSS, favorites, views, URL | `scripts/fetch-uiverse.mjs`, pasted into a browser's console on uiverse.io |
 
-A refresh runs them top to bottom; commit the data, and the diff shows what each source added and dropped. The node
+`.github/workflows/refresh-index.yml` runs all but the last two every Monday and releases the result as a patch, unless
+`test/data.test.ts` finds that much of the index is gone. 21st.dev and UIverse are refreshed by hand. The node
 scripts retry 408, 413, 429 and 5xx answers and network errors with backoff, honoring Retry-After (got), and the
 21st.dev sweep asks once a second.
 
-### Coverage on 2026-11-29
+### Coverage on 2026-12-29
 
 | | Count |
 |---|---:|
-| Partners in shadcn's directory | 613 |
-| Partners read (one with an empty index) | 557 |
-| Partners whose index couldn't be read | 56 |
-| Items from the partners | 167,189 |
-| 21st.dev components, by 1,125 authors | 9,867 |
-| UIverse elements, by 1,144 authors, of 4,513 listed | 4,386 |
-| **Total** | **181,442** |
+| Partners in shadcn's directory | 740 |
+| Partners read | 680 |
+| Partners whose index couldn't be read | 60 |
+| Items of shadcn's own and the partners (without examples, shared files and libraries, which no search shows) | 201,246 (189,676) |
+| Registries whose GitHub project is known | 542 |
+| 21st.dev components, by 1,125 authors (2026-11-29) | 9,867 |
+| UIverse elements, by 1,144 authors, of 4,513 listed (2026-11-29) | 4,386 |
 | Swift packages, of 12,972 listed on 2026-12-28 | 12,266 |
+
+### How it is searched
+
+The package ships the TSVs, 7 MB to download; the SQLite database made of them would be 21. So a new version builds it at its first
+use, in a worker and in about five seconds, into `~/.cache/opendesign-mcp/` (`src/database.ts`, `src/build-index.ts`), and removes the
+one before. Claude Code and Codex give a server 30 seconds to start: keep the download small and the building out of the start.
+
+- **Finding** is FTS5: every word of the query, a neighboring pair also as one word ("date picker" finds datepicker), and when fewer
+  items hold them all, those with some of them.
+- **Order** is bm25, a word in the name counting most, times a weight: a quarter more for ten times the stars, half as much again
+  for shadcn's own, half for what its registry calls an example (`weightOf`). An author gets three places, unless the query names it.
+- shadcn's own `ranking.score` measures a registry's uptime and size: ordered by it, "button" began with icons of clothes.
+- `match_parts` wants the part in an item's name; a description that mentions a footer isn't one.
 
 ### How each source is read
 
@@ -61,9 +78,16 @@ shadcn's schema, not an unreadable index), and the 56 that weren't are 53 of its
 1 `degraded`.
 
 `@registrydirectory` republishes other registries' items as `@registrydirectory/<registry>/<item>`, cult-ui's among
-them, which answers 429 when read directly; items of registries read directly show up twice.
+them, which sometimes answers 429 when read directly. Only those of registries that couldn't be read are kept.
 
-**21st.dev.** Its REST API (https://21st.dev/openapi.json) needs an API key and can only search, so the index comes
+**shadcn's own** components and blocks come from its `new-york-v4` registry, the components' descriptions from its `llms.txt`.
+
+**Stars and demo pages.** The directory names no GitHub project. registry.directory's open data (MIT) has some, with the page that
+shows each item; for the others a registry's homepage usually links its own. A link more than two homepages share is a framework's.
+
+**21st.dev.** Its [terms](https://21st.dev/terms) forbid collecting the marketplace automatically and reusing its titles, descriptions,
+tags and pictures without written permission; its [robots.txt](https://21st.dev/robots.txt) welcomes search and agents that install
+components. The website uses nothing of it, and `show_components` loads its pictures from its own servers. Its REST API (https://21st.dev/openapi.json) needs an API key and can only search, so the index comes
 from `demos.list`, the tRPC endpoint its pages call: `{sortBy, limit, cursor}`, 200 items an answer. The recommended
 order reaches components the date order misses (285 on 2026-11-29), and the bookmarks, likes and downloads orders reach
 none beyond those, so date and recommended are swept, each until it stops adding; paging by `offset` instead stops at
@@ -81,10 +105,24 @@ each one's stars, topics, license and last push, 100 repositories a query and on
 Archived repositories are left out. They are searched only with `source: "swift"`, so a web project's results stay as
 they were.
 
+## The website
+
+`site/` is a static Next.js export with one page for each need in `site/lib/needs.ts`. `node scripts/build-site-data.ts` finds the
+components with the server's own search and asks each demo page, one at a time per site, whether it may stand in a frame; it
+writes `site/data/needs.json`, which is committed. A page shows shadcn registries alone, live from the authors' own sites: no pictures
+are copied. Google counts mass-made pages as spam, so there is one per need, not one per component.
+
+```bash
+npm run build && node scripts/build-site-data.ts
+cd site && npm ci && npm run build      # into site/out
+```
+
+Coolify builds `site/Dockerfile` for opendesign.myclaudeapp.com: `coolify deploy` after a push.
+
 ## Publishing (maintainers)
 
-A release raises the version in `package.json` (`npm version <version> --no-git-tag-version`) and in both `version`
-fields of `server.json`. Once that is on `main`, a GitHub release publishes it: `publish-npm.yml` runs the tests on Node 22
+A release raises the version with `npm version <version> --no-git-tag-version`, which writes it into `server.json` and the plugin
+files too. Once that is on `main`, a GitHub release publishes it: `publish-npm.yml` runs the tests on Node 22
 and puts the package on npm, `publish-mcp.yml` waits for npm and puts it on the MCP Registry. GitHub
 vouches for the maintainer both times, so no token is kept, once npm knows the workflow (npmjs.com › the package › Settings
 › Trusted Publisher › GitHub Actions: `mishafyi`, the repository, `publish-npm.yml`, allow `npm publish`; then release

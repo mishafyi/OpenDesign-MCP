@@ -12,13 +12,15 @@
 [![Glama](https://img.shields.io/badge/Glama-listed-0d1117?style=flat-square)](https://glama.ai/mcp/servers/mishafyi/OpenDesign-MCP)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP：一次搜索 shadcn、21st.dev 和 UIverse 的 181,442 个组件，并附安装方法" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP：一次搜索 shadcn、21st.dev 和 UIverse 的 20 万个组件，并附安装方法" width="1200" />
 
 <br />
 
 </div>
 
-智能体可以搜索来自 [shadcn](https://ui.shadcn.com) 合作注册表、[21st.dev](https://21st.dev) 和 [UIverse](https://uiverse.io) 的 181,442 个网页组件，以及 12,266 个适用于 iOS 和 Mac 应用的 Swift 包。每个结果都附有安装方法。索引随软件包提供，因此可离线搜索。
+智能体可以搜索 20 多万个网页组件（[shadcn](https://ui.shadcn.com) 官方及其合作注册表、[21st.dev](https://21st.dev) 和 [UIverse](https://uiverse.io)），以及 12,000 个适用于 iOS 和 Mac 应用的 Swift 包。可以直接用整句话搜索，最好的排在最前，还能把候选组件并排展示给你看。每个结果都附有安装方法。
+
+**在浏览器中查看**：[opendesign.myclaudeapp.com](https://opendesign.myclaudeapp.com)，网站或应用需要的 210 种部件，每种都能看到最好的 shadcn 组件的实时演示。
 
 ## 快速开始
 
@@ -31,9 +33,9 @@ claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 然后向智能体提出要求：
 
 ```text
-找一个可以安装的日期范围选择器，并添加最好的那个
-有没有适合价格表的 shadcn 区块？
-列出 21st.dev 上收藏最多的首屏区块
+找一个可以安装的日期范围选择器，把最好的三个并排给我看
+有没有现成的、可以切换按年付费的价格卡片？
+我要做一个风格统一的落地页：首屏、价格、用户评价、常见问题和页脚
 找一个实现彩纸效果的 SwiftUI 包
 ```
 
@@ -41,27 +43,22 @@ claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
 
 ## 工具
 
-`search_components` 查找包含 `query` 中所有词的组件：名称中含有这些词的排在前面，其次按受欢迎程度排序。
-
-| 参数 | 作用 |
+| 工具 | 作用 |
 |---|---|
-| `query` | 组件的类型或用途、库或作者 |
-| `source` | `shadcn`、`21st`、`uiverse` 或 `swift`。省略时搜索三个网页来源 |
-| `type` | 只保留一类：`registry:block`、`ui`、`loader`，或 Swift 包的 GitHub 主题 |
-| `limit` | 每个来源的结果数：默认 10，最多 50 |
-
-对于这些参数无法表达的搜索，服务器会告诉智能体索引所在的位置：可直接 grep 的 TSV 文件。
+| `search_components` | 用几个词或一整句话描述需求，找出合适的组件，最好的排在最前。`source` 只搜索 `shadcn`、`21st`、`uiverse` 或 `swift` 之一，`type` 只保留一类：`registry:block`、`ui`、`loader`，或 Swift 包的 GitHub 主题 |
+| `match_parts` | 找出拥有页面所需全部部件的注册表，让各部分的设计保持一致 |
+| `show_components` | 把候选组件放在同一个页面上，显示图片或实时演示，图片也会给智能体看 |
 
 ## 索引
 
 | 来源 | 数量 | 排序依据 | 安装方法 |
 |---|---:|---|---|
-| shadcn 合作注册表（613 个中的 557 个） | 167,189 | – | `npx shadcn@latest add @namespace/item` |
+| shadcn 及其合作注册表（740 个中的 680 个） | 189,000 | 注册表 GitHub 项目的星标数 | `npx shadcn@latest add @namespace/item` |
 | 21st.dev | 9,867 | 收藏数 | `npx shadcn@latest add "<url>?api_key=$API_KEY_21ST"`，需要 [21st API 密钥](https://21st.dev/mcp)；免费账号每天可安装几次 |
 | UIverse | 4,386 | 喜欢数 | 从元素页面复制代码 |
-| [Swift Package Index](https://swiftpackageindex.com) | 12,266 | GitHub 星标数 | Xcode 的 **File › Add Package Dependencies** |
+| [Swift Package Index](https://swiftpackageindex.com) | 12,000 | GitHub 星标数 | Xcode 的 **File › Add Package Dependencies** |
 
-网页来源读取于 2026 年 11 月 29 日，Swift 包读取于 12 月 28 日。
+索引随软件包提供，因此可离线搜索。shadcn 注册表和 Swift 包每周一重新读取；21st.dev 和 UIverse 读取于 2026 年 11 月 29 日。新版本的第一次搜索需要约 5 秒来准备索引。
 
 ## 其他客户端
 
