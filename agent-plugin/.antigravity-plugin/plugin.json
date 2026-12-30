@@ -3,7 +3,7 @@
   "name": "opendesign",
   "displayName": "OpenDesign",
   "version": "0.4.1",
-  "description": "One search over 200,000 UI components from shadcn registries, 21st.dev and UIverse, and 12,000 Swift packages, so your agent installs one instead of writing it.",
+  "description": "Your coding agent picks from 200,000 shadcn, 21st.dev and UIverse components instead of writing one",
   "author": {
     "name": "MishaFYI",
     "url": "https://github.com/mishafyi"

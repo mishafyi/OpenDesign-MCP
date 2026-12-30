@@ -1,5 +1,5 @@
 // Writes what the plugin stores of coding agents read: agent-plugin/ (Claude, Grok Build, Antigravity), and at the root
-// .claude-plugin/marketplace.json (Claude Code) and gemini-extension.json (Gemini CLI), and the version into server.json (MCP
+// .claude-plugin/marketplace.json (Claude Code) and gemini-extension.json (Gemini CLI), the version and the description into server.json (MCP
 // Registry). `npm version` runs it; after a change to the skill, the logo or the lines below: node scripts/agent-plugin.ts
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -8,7 +8,6 @@ import { fileURLToPath } from "node:url";
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 const NAME = "opendesign";
-const DESCRIPTION = "One search over 200,000 UI components from shadcn registries, 21st.dev and UIverse, and 12,000 Swift packages, so your agent installs one instead of writing it.";
 const PROMPTS = [
   "Find a date range picker for shadcn/ui and install the best one",
   "I need a bottom sheet in SwiftUI: is there a good package?",
@@ -16,11 +15,11 @@ const PROMPTS = [
 ];
 const REPOSITORY = "https://github.com/mishafyi/OpenDesign-MCP";
 
-const { name: npmPackage, version, license, keywords } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
-  name: string; version: string; license: string; keywords: string[];
+const { name: npmPackage, version, description, license, keywords } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+  name: string; version: string; description: string; license: string; keywords: string[];
 };
 const about = {
-  name: NAME, displayName: "OpenDesign", version, description: DESCRIPTION, author: { name: "MishaFYI", url: "https://github.com/mishafyi" },
+  name: NAME, displayName: "OpenDesign", version, description, author: { name: "MishaFYI", url: "https://github.com/mishafyi" },
   homepage: REPOSITORY, repository: REPOSITORY, license, keywords,
 };
 const registered = JSON.parse(readFileSync(join(ROOT, "server.json"), "utf8")) as { packages: object[] };
@@ -30,7 +29,7 @@ const server = (spec: string): object => ({ mcpServers: { [NAME]: { command: "np
 export const FILES: Readonly<Record<string, object>> = {
   // For `/plugin install opendesign --marketplace mishafyi/OpenDesign-MCP` in Claude Code
   ".claude-plugin/marketplace.json": {
-    name: "opendesign-mcp", owner: { name: "MishaFYI" }, description: DESCRIPTION, plugins: [{ name: NAME, source: "./agent-plugin", description: DESCRIPTION }],
+    name: "opendesign-mcp", owner: { name: "MishaFYI" }, description, plugins: [{ name: NAME, source: "./agent-plugin", description }],
   },
   "agent-plugin/.claude-plugin/plugin.json": { ...about, mcpServers: "./mcp_config.json" },
   "agent-plugin/.antigravity-plugin/plugin.json": {
@@ -38,8 +37,8 @@ export const FILES: Readonly<Record<string, object>> = {
   },
   // Antigravity's name for it, which Claude's and Grok's manifest above points to. Claude's directory takes only an exact version
   "agent-plugin/mcp_config.json": server(`${npmPackage}@${version}`),
-  "gemini-extension.json": { name: NAME, version, description: DESCRIPTION, ...server(npmPackage) },
-  "server.json": { ...registered, version, packages: registered.packages.map((entry) => ({ ...entry, version })) },
+  "gemini-extension.json": { name: NAME, version, description, ...server(npmPackage) },
+  "server.json": { ...registered, version, description, packages: registered.packages.map((entry) => ({ ...entry, version })) },
 };
 
 /** What it copies as it is, from and to */
