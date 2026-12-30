@@ -47,13 +47,13 @@ sabraman	ECONNREFUSED
 shadcn-exchange	http-503
 shark	no-index
 shieldcn	no-index
+shoogle	http-403
 slidecn	no-index
 square-ui	no-index
 stepper	no-index
 tailwind-builder	no-index
 taki	ENOTFOUND
 tenvell	ETIMEDOUT
-twe	http-503
 untld	CERT_HAS_EXPIRED
 venusui	no-index
 w3-kit	no-index
