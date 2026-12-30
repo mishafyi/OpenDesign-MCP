@@ -1,7 +1,7 @@
 {
   "name": "opendesign",
   "version": "0.4.1",
-  "description": "Your coding agent picks from 200,000 shadcn, 21st.dev and UIverse components instead of writing one",
+  "description": "Your coding agent picks from 200,000 design components instead of writing its own",
   "mcpServers": {
     "opendesign": {
       "command": "npx",

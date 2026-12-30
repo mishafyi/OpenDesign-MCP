@@ -3,12 +3,12 @@
   "owner": {
     "name": "MishaFYI"
   },
-  "description": "Your coding agent picks from 200,000 shadcn, 21st.dev and UIverse components instead of writing one",
+  "description": "Your coding agent picks from 200,000 design components instead of writing its own",
   "plugins": [
     {
       "name": "opendesign",
       "source": "./agent-plugin",
-      "description": "Your coding agent picks from 200,000 shadcn, 21st.dev and UIverse components instead of writing one"
+      "description": "Your coding agent picks from 200,000 design components instead of writing its own"
     }
   ]
 }
