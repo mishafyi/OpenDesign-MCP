@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/node/v/@mishafyi/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="Asked for pricing cards with a yearly toggle, the agent shows three that exist, side by side" width="1200" />
+<img src="https://raw.githubusercontent.com/mishafyi/OpenDesign-MCP/main/assets/banner.png" alt="Asked for pricing cards with a yearly toggle, the agent shows three that exist, side by side" width="1200" />
 
 </div>
 

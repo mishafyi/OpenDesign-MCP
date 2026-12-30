@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/node/v/@mishafyi/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="想要可切换按年付费的价格卡片时，智能体并排展示三个现成的组件" width="1200" />
+<img src="https://raw.githubusercontent.com/mishafyi/OpenDesign-MCP/main/assets/banner.png" alt="想要可切换按年付费的价格卡片时，智能体并排展示三个现成的组件" width="1200" />
 
 </div>
 

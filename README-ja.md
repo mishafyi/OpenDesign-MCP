@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/node/v/@mishafyi/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="年払いに切り替えられる料金カードを頼むと、実在する 3 つのコンポーネントを並べて表示" width="1200" />
+<img src="https://raw.githubusercontent.com/mishafyi/OpenDesign-MCP/main/assets/banner.png" alt="年払いに切り替えられる料金カードを頼むと、実在する 3 つのコンポーネントを並べて表示" width="1200" />
 
 </div>
 
