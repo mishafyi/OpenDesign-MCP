@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@mishafyi/opendesign-mcp@0.3.2"
+        "@mishafyi/opendesign-mcp@0.4.0"
       ]
     }
   }

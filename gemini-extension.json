@@ -1,6 +1,6 @@
 {
   "name": "opendesign",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "One search over 200,000 UI components from shadcn registries, 21st.dev and UIverse, and 12,000 Swift packages, so your agent installs one instead of writing it.",
   "mcpServers": {
     "opendesign": {
