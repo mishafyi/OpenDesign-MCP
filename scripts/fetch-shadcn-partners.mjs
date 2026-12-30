@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import got, { HTTPError, ParseError, RequestError } from "got";
 import pMap from "p-map";
+import { byRegistry, keptFrom } from "./last-reading.mjs";
 
 const DATA = `${import.meta.dirname}/../data`;
 const STYLES = ["new-york", "default", "radix", "base", "new-york-v4"];
@@ -17,13 +18,9 @@ const DEMOS = "https://raw.githubusercontent.com/rbadillap/registry.directory/ma
 // It republishes other registries' items as <registry>/<item>
 const COPIES = "registrydirectory";
 
-// Bot walls turn away requests without a browser's user agent. got retries 408, 413, 429 and 5xx answers and
-// network errors twice with backoff, honoring a Retry-After of up to the 10 s timeout.
+// got retries 408, 413, 429 and 5xx answers and network errors twice with backoff, honoring a Retry-After of up to the 10 s timeout.
 const http = got.extend({
-  headers: {
-    "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
-    accept: "application/json,text/plain,*/*",
-  },
+  headers: { accept: "application/json,text/plain,*/*" },
   timeout: { request: 10_000 },
   hooks: {
     beforeRetry: [(error, retryCount) => console.warn("retrying", { url: String(error.options.url), retryCount, error: error.message })],
@@ -71,7 +68,7 @@ async function fetchPartner(entry) {
       if (items) return { ns, items };
     } catch (error) {
       if (error instanceof HTTPError && error.response.statusCode !== 429) {
-        if (error.response.statusCode >= 500) failure = `http-${error.response.statusCode}`;
+        if (error.response.statusCode === 403 || error.response.statusCode >= 500) failure = `http-${error.response.statusCode}`;
         continue;
       }
       if (error instanceof ParseError) continue;
@@ -99,17 +96,18 @@ async function fetchOwn() {
 const directory = JSON.parse(fs.readFileSync(`${DATA}/shadcn-partners-directory.json`, "utf8"));
 const [own, { registries: demos }] = await Promise.all([fetchOwn(), http(DEMOS).json()]);
 const results = [{ ns: "shadcn", items: own }, ...(await pMap(directory, fetchPartner, { concurrency: 16 }))];
-const read = new Set(results.filter((result) => result.items).map(({ ns }) => ns));
+const kept = keptFrom(results, byRegistry(fs.readFileSync(`${DATA}/shadcn-partners-components.tsv`, "utf8")));
+const read = new Set(results.filter(({ ns, items }) => items || kept.has(ns)).map(({ ns }) => ns));
 const isCopy = (ns, name) => ns === COPIES && read.has(String(name).split("/")[0]);
 
 // A tab or line break inside a cell would split its row.
 const cell = (value) => String(value ?? "").replace(/[\t\n\r]/g, " ").trim();
 const rows = results
-  .filter((result) => result.items)
+  .filter(({ ns }) => read.has(ns))
   .flatMap(({ ns, items }) => items
-    .filter((item) => !isCopy(ns, item.name))
-    .map((item) => [ns, item.name, item.type, item.description, item.page ?? demos[ns]?.demos?.[item.name]].map(cell).join("\t")));
-const failures = results.filter((result) => result.failure).map(({ ns, failure }) => `${ns}\t${failure}`).sort();
+    ?.filter((item) => !isCopy(ns, item.name))
+    .map((item) => [ns, item.name, item.type, item.description, item.page ?? demos[ns]?.demos?.[item.name]].map(cell).join("\t")) ?? kept.get(ns));
+const failures = results.filter(({ ns }) => !read.has(ns)).map(({ ns, failure }) => `${ns}\t${failure}`).sort();
 fs.writeFileSync(`${DATA}/shadcn-partners-components.tsv`, ["registry\tname\ttype\tdescription\tpage", ...rows].join("\n") + "\n");
 fs.writeFileSync(`${DATA}/shadcn-partners-unavailable.tsv`, ["registry\treason", ...failures].join("\n") + "\n");
-console.log("done", { partners: directory.length, unavailable: failures.length, items: rows.length });
+console.log("done", { partners: directory.length, unavailable: failures.length, kept: [...kept.keys()].join(" "), items: rows.length });

@@ -72,6 +72,12 @@ partner's probing. `shadcn-partners-unavailable.tsv` gives the reason: `no-index
 error's code (`ENOTFOUND` for a domain that no longer resolves, `CERT_HAS_EXPIRED`…). Those partners' items install by
 exact name but aren't in the index.
 
+A partner that answers 403 or 429 keeps the rows of its last reading (`scripts/last-reading.mjs`), and one whose homepage can't be
+read keeps the GitHub project it linked then. Cloudflare's robot check answers GitHub's servers so for 14 partners, svgl and
+billingsdk among them, which the Monday job therefore never renews: run the two scripts on a person's computer now and then. The
+scripts call themselves `got`, their library's own name, and no partner minds (2026-12-29); don't dress them up as a browser or
+switch tools to slip past a check.
+
 The directory's own `health` field doesn't replace reading: 8 partners it marks `unavailable` were read (750 items,
 from indexes where its check doesn't look), 45 of its 46 `degraded` ones were read (degraded means items that fail
 shadcn's schema, not an unreadable index), and the 56 that weren't are 53 of its `unavailable`, its 2 `observing` and

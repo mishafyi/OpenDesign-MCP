@@ -8,6 +8,7 @@ import fs from "node:fs";
 import got, { RequestError } from "got";
 import pMap from "p-map";
 import * as z from "zod";
+import { byRegistry } from "./last-reading.mjs";
 
 const DATA = `${import.meta.dirname}/../data`;
 const LISTED = "https://raw.githubusercontent.com/rbadillap/registry.directory/main/apps/web/public/directory.json";
@@ -16,9 +17,6 @@ const PER_QUERY = 100;
 const SHARED = 2;
 
 const http = got.extend({
-  headers: {
-    "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
-  },
   timeout: { request: 15_000 },
   retry: { limit: 2, methods: ["GET", "POST"] },
   hooks: {
@@ -29,6 +27,7 @@ const http = got.extend({
 const letters = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 const repositoryOf = (url) => /github\.com\/([\w-]+\/[\w.-]+)/i.exec(url ?? "")?.[1]?.replace(/(\.git|\.)$/i, "").toLowerCase();
 
+// null for a homepage that couldn't be read
 async function linkedRepositories({ name, homepage }) {
   try {
     const page = await http(homepage).text();
@@ -36,7 +35,7 @@ async function linkedRepositories({ name, homepage }) {
   } catch (error) {
     if (!(error instanceof RequestError)) throw error;
     console.warn("homepage unavailable", { name, homepage, error: error.message });
-    return [];
+    return null;
   }
 }
 
@@ -74,11 +73,13 @@ const listedOf = new Map(listed.registries.flatMap(({ namespace, github_url }) =
 
 const links = await pMap(directory, linkedRepositories, { concurrency: 16 });
 const shared = Object.groupBy(links.flatMap((found) => [...new Set(found)]), (link) => link);
+const last = byRegistry(fs.readFileSync(`${DATA}/shadcn-registries.tsv`, "utf8"));
 const repositories = new Map(
   directory.flatMap((registry, index) => {
+    const ns = registry.name.replace(/^@/, "");
     const own = listedOf.get(registry.name.toLowerCase()) ?? repositoryOf(registry.homepage) ??
-      ownRepository(registry, links[index].filter((link) => shared[link].length <= SHARED));
-    return own ? [[registry.name.replace(/^@/, ""), own]] : [];
+      (links[index] ? ownRepository(registry, links[index].filter((link) => shared[link].length <= SHARED)) : last.get(ns)?.[0].split("\t")[1].toLowerCase());
+    return own ? [[ns, own]] : [];
   }),
 ).set("shadcn", "shadcn-ui/ui");
 

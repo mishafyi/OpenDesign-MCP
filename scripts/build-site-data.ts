@@ -25,7 +25,6 @@ const LEFT_OUT = /icon|svgl|lucide|vue|svelte|solid/;
 const FILLERS = new Set("section block component demo basic default simple standard ui shadcnui js ts css tw".split(" "));
 
 const http = got.extend({
-  headers: { "user-agent": "Mozilla/5.0 (compatible; opendesign-mcp; +https://github.com/mishafyi/OpenDesign-MCP)" },
   timeout: { request: 15_000 },
   retry: { limit: 1 },
 });
