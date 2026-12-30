@@ -117,7 +117,8 @@ npm run build && node scripts/build-site-data.ts
 cd site && npm ci && npm run build      # into site/out
 ```
 
-Coolify builds `site/Dockerfile` for opendesign.myclaudeapp.com: `coolify deploy` after a push.
+Coolify builds `site/Dockerfile` for opendesign.myclaudeapp.com: `coolify deploy uuid sk8xkw7codnr9v8kswapeudj` after a push, as nothing
+deploys by itself.
 
 ## Publishing (maintainers)
 
