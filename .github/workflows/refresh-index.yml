@@ -1,0 +1,46 @@
+# Every Monday: reads shadcn's directory, its registries, their stars and the Swift packages again, and releases the new index as
+# a patch, which npx hands to everybody at the next start. 21st.dev and UIverse are read by hand (AGENTS.md).
+name: Refresh the index
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: refresh-index
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # the commit and the release
+      actions: write # a release made with this token starts no workflow, so the two that publish are started below
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: curl --fail --silent --show-error --location https://ui.shadcn.com/r/registries.json -o data/shadcn-partners-directory.json
+      - run: node scripts/fetch-shadcn-partners.mjs
+      - run: node scripts/fetch-registry-stars.mjs
+      - run: node scripts/fetch-swift-packages.mjs
+      # test/data.test.ts stops a refresh that lost much of the index
+      - run: npm test
+      - name: Release the new index
+        run: |
+          set -euo pipefail
+          npm version patch --no-git-tag-version
+          version=$(jq -r .version package.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --all --message "$version: the index of $(date -u +%F)"
+          git push
+          gh release create "v$version" --target main --title "$version" --notes "The index, read again on $(date -u +%F)."
+          gh workflow run publish-npm.yml
+          gh workflow run publish-mcp.yml

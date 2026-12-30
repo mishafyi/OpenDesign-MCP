@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.mishafyi/opendesign-mcp",
   "title": "OpenDesign MCP",
-  "description": "Find ready-made UI components for your agent to install: 181K from shadcn, 21st.dev and UIverse",
+  "description": "Find ready-made UI components for your agent to install: 200K from shadcn, 21st.dev and UIverse",
   "repository": {
     "url": "https://github.com/mishafyi/OpenDesign-MCP",
     "source": "github"

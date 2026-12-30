@@ -2,138 +2,40 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
+import { indexFile, openIndex } from "./database.js";
+import { addressOf, line, namedBy, SOURCES } from "./items.js";
+import { searchIn, SOURCE_KEYS, wordsOf, type Found, type Index, type Item, type SourceKey } from "./search.js";
+import { pictureOf, writePage } from "./show.js";
 import { RESULTS, startTelemetry } from "./telemetry.js";
 
-/** A data file whose rows aren't the ones its fetch script writes. */
-class DataFileError extends Error {}
-
-/** The TSVs the scripts in scripts/ write; the package ships them beside dist/. */
-const DATA = fileURLToPath(new URL("../data/", import.meta.url));
 const { version } = z.object({ version: z.string() }).parse(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")));
 
-interface Source {
-  readonly title: string;
-  readonly file: string;
-  /** The header its fetch script writes. */
-  readonly columns: readonly string[];
-  /** How its items are installed, said once above its results. */
-  readonly install: string;
-  /** The column `type` filters on. */
-  readonly typeColumn: string;
-  /** A query word found here ranks the item first. */
-  readonly nameColumn: string;
-  /** The count that ranks items next, most first. */
-  readonly popularityColumn: string | null;
-  readonly line: (cell: (column: string) => string) => string;
-}
+const WEB: readonly SourceKey[] = ["shadcn", "21st", "uiverse"];
 
-const count = (value: string): string => (value === "" ? "?" : Number(value).toLocaleString("en-US"));
-const about = (text: string): string => (text === "" ? "" : ` — ${text.length > 200 ? `${text.slice(0, 199)}…` : text}`);
-
-const SOURCE_KEYS = ["shadcn", "21st", "uiverse", "swift"] as const;
-const SOURCES: Record<(typeof SOURCE_KEYS)[number], Source> = {
-  shadcn: {
-    title: "shadcn partner registries",
-    file: "shadcn-partners-components.tsv",
-    columns: ["registry", "name", "type", "description", "add_command"],
-    install: "`npx shadcn@latest add <item>`; `npx shadcn@latest view <item>` shows its files first",
-    typeColumn: "type",
-    nameColumn: "name",
-    popularityColumn: null,
-    line: (cell) => `${cell("add_command")} · ${cell("type")}${about(cell("description"))}`,
-  },
-  "21st": {
-    title: "21st.dev marketplace",
-    file: "21st-dev-marketplace-components.tsv",
-    columns: [
-      "author", "slug", "demo_slug", "name", "description", "registry", "likes", "bookmarks", "downloads", "view_count",
-      "display_name", "author_name", "tags", "dependencies", "registry_deps", "license", "is_public", "preview_url", "install_url",
-    ],
-    install: '`npx shadcn@latest add "<url>?api_key=$API_KEY_21ST"`, with a 21st API key (https://21st.dev/mcp; free accounts get a few installs a day)',
-    typeColumn: "registry",
-    nameColumn: "name",
-    popularityColumn: "bookmarks",
-    line: (cell) => `${cell("install_url")} · ${cell("name")} · ${cell("registry")} · ${count(cell("bookmarks"))} bookmarks${about(cell("description"))}`,
-  },
-  uiverse: {
-    title: "UIverse.io",
-    file: "uiverse-components.tsv",
-    columns: ["author", "slug", "type", "theme", "tailwind", "favorites", "views", "url"],
-    install: "not shadcn: copy the element's code from its page",
-    typeColumn: "type",
-    nameColumn: "type",
-    popularityColumn: "favorites",
-    line: (cell) => `${cell("url")} · ${cell("type")} · ${cell("theme")} · ${cell("tailwind") === "1" ? "Tailwind" : "CSS"} · ${count(cell("favorites"))} favorites`,
-  },
-  swift: {
-    title: "Swift packages",
-    file: "swift-packages.tsv",
-    columns: ["owner", "name", "stars", "pushed", "license", "topics", "description"],
-    install: "add the address in Xcode, File › Add Package Dependencies; swiftpackageindex.com/<owner>/<name> shows its platforms and Swift versions",
-    typeColumn: "topics",
-    nameColumn: "name",
-    popularityColumn: "stars",
-    line: (cell) =>
-      `https://github.com/${cell("owner")}/${cell("name")} · ${count(cell("stars"))} stars · last push ${cell("pushed")} · ${cell("license") || "no license"}${about(cell("description"))}`,
-  },
-};
-
-/** A source's rows, as their lines. */
-function readRows(source: Source): readonly string[] {
-  const [header, ...rows] = readFileSync(DATA + source.file, "utf8").trimEnd().split("\n");
-  if (header !== source.columns.join("\t")) throw new DataFileError(`${DATA}${source.file}: the header isn't ${source.columns.join(", ")}`);
-  return rows;
-}
-
-// ponytail: all four TSVs stay in memory (about 40 MB) from start; load on first search if that weighs on sessions.
-const INDEX = SOURCE_KEYS.map((key) => ({ key, source: SOURCES[key], rows: readRows(SOURCES[key]) }));
-
-function cells(source: Source, row: string): (column: string) => string {
-  const values = row.split("\t");
-  return (column) => {
-    const value = values[source.columns.indexOf(column)];
-    if (value === undefined) throw new DataFileError(`${DATA}${source.file}: a row has no ${column}: ${row.slice(0, 100)}`);
-    return value;
-  };
-}
-
-function holdsEvery(row: string, words: readonly string[]): boolean {
-  const text = row.toLowerCase();
-  return words.every((word) => text.includes(word));
-}
-
-/** One source's results: rows holding every word, those with the words in their name first, then the most popular. */
-function section(source: Source, rows: readonly string[], words: readonly string[], type: string | undefined, limit: number): { found: number; text: string } {
-  const hits = rows
-    .filter((row) => holdsEvery(row, words))
-    .map((row) => cells(source, row))
-    .filter((cell) => type === undefined || cell(source.typeColumn).toLowerCase().includes(type.toLowerCase()))
-    .map((cell) => ({
-      cell,
-      nameHits: words.filter((word) => cell(source.nameColumn).toLowerCase().includes(word)).length,
-      popularity: source.popularityColumn === null ? 0 : Number(cell(source.popularityColumn)),
-    }))
-    .toSorted((a, b) => b.nameHits - a.nameHits || b.popularity - a.popularity);
-  if (hits.length === 0) return { found: 0, text: `## ${source.title}: no matches` };
-  return { found: hits.length, text: [
-    `## ${source.title}: ${hits.length.toLocaleString("en-US")} matches${hits.length > limit ? `, the first ${limit}` : ""}`,
-    `Install: ${source.install}`,
-    ...hits.slice(0, limit).map(({ cell }) => `- ${source.line(cell)}`),
-  ].join("\n") };
+/** One source's results: those with every word of the query, then, when they are few, the closest others */
+function section(source: SourceKey, { total, items, closest }: Found): string {
+  const { title, install } = SOURCES[source];
+  if (items.length + closest.length === 0) return `## ${title}: no matches`;
+  const count = total === 0 ? "none with every word" : `${total.toLocaleString("en-US")} ${total === 1 ? "match" : "matches"}${total > items.length ? `, the best ${items.length}` : ""}`;
+  return [
+    `## ${title}: ${count}`,
+    `Install: ${install}`,
+    ...items.map(line),
+    ...(closest.length > 0 ? [`${items.length > 0 ? "Then the" : "The"} closest, with some of the words:`, ...closest.map(line)] : []),
+  ].join("\n");
 }
 
 const server = new McpServer(
   { name: "opendesign", version },
   {
     instructions: [
-      "OpenDesign MCP: an index of UI components to install instead of writing one. It holds every item of every shadcn partner registry that publishes an index (shadcn's directory, https://ui.shadcn.com/r/registries.json), the 21st.dev marketplace with each component's bookmarks, and UIverse.io's copy-paste CSS and Tailwind elements with their favorites. For apps, it holds the Swift Package Index's packages with their GitHub stars.",
-      "Before writing a UI component, search_components for one; an item close to the need, composed or restyled, beats a new one. In an iOS or Mac app, look for Apple's own view first, then search with source \"swift\".",
-      "shadcn partner items install with `npx shadcn@latest add <item>`; `npx shadcn@latest view <item>` shows an item's files first. A 21st.dev item installs from its URL with a 21st API key (https://21st.dev/mcp): `npx shadcn@latest add \"<url>?api_key=$API_KEY_21ST\"`. UIverse elements aren't shadcn items: copy the code from the element's page.",
-      `For a search the tool's parameters can't express, grep the index itself, the TSVs in ${DATA}. shadcn-partners-unavailable.tsv there lists the partners whose index couldn't be read, with the reason: their items install by exact name but aren't in the index.`,
+      "OpenDesign MCP: an index of UI components to install instead of writing one. It holds shadcn's own components and blocks, every item of every partner registry in shadcn's directory that publishes an index, the 21st.dev marketplace, and UIverse.io's copy-paste CSS and Tailwind elements. For apps, it holds the Swift Package Index's packages.",
+      "Before writing a UI component, search_components for one; an item close to the need, composed or restyled, beats a new one. For a whole page, match_parts finds registries that have all its parts in one style. When looks decide, show_components puts the candidates on one page for the person. In an iOS or Mac app, look for Apple's own view first, then search with source \"swift\".",
+      "shadcn items install with `npx shadcn@latest add <item>`; `npx shadcn@latest view <item>` shows an item's files first. A 21st.dev item installs from its URL with a 21st API key (https://21st.dev/mcp): `npx shadcn@latest add \"<url>?api_key=$API_KEY_21ST\"`. UIverse elements aren't shadcn items: copy the code from the element's page.",
+      `For a search the tools can't express, ask the index itself with sqlite3: ${indexFile(version)}, tables items and authors.`,
     ].join("\n\n"),
   },
 );
@@ -145,15 +47,25 @@ const { trackTool, started, watch } = startTelemetry({
   configDir: path.join(process.env["XDG_CONFIG_HOME"] ?? path.join(homedir(), ".config"), "opendesign-mcp"),
 });
 
+let opened: Promise<Index> | undefined;
+/** The first call builds the index, in about five seconds; a failed build is tried again at the next call */
+function searchIndex(): Promise<Index> {
+  opened ??= openIndex(version).then(searchIn).catch((error: unknown) => {
+    opened = undefined;
+    throw error;
+  });
+  return opened;
+}
+
 server.registerTool(
   "search_components",
   {
     title: "Search UI components",
     description:
-      "Searches the index for components whose row holds every query word, in any case and order. Results come per source: those with more of the words in their name (a UIverse element's type) first, then the most bookmarked (21st.dev), favorited (UIverse) or starred (Swift packages); each says how to install or open it.",
+      "Finds components for a need, said in words or a whole sentence. Results come per source, the best first: how well the item's name and description fit, then the stars of its registry (shadcn), its bookmarks (21st.dev), favorites (UIverse) or stars (Swift packages). An author gets three places at most, unless the query names the author. Each line says what installs the item and, after \"see\", the page that shows it.",
     inputSchema: z.object({
-      query: z.string().trim().min(1).max(200).describe('What the component is or does, a library or an author, e.g. "date range picker", "file upload", "motion carousel"'),
-      source: z.enum(SOURCE_KEYS).optional().describe("One source only: shadcn (the partner registries), 21st (21st.dev), uiverse (UIverse.io) or swift (Swift packages, for SwiftUI and UIKit). Unset, the three for the web."),
+      query: z.string().trim().min(1).max(200).describe('What the component is or does, a library or an author, e.g. "date range picker", "pricing cards with a yearly toggle", "motion carousel"'),
+      source: z.enum(SOURCE_KEYS).optional().describe("One source only: shadcn (its own components and the partner registries), 21st (21st.dev), uiverse (UIverse.io) or swift (Swift packages, for SwiftUI and UIKit). Unset, the three for the web."),
       type: z
         .string()
         .trim()
@@ -166,16 +78,88 @@ server.registerTool(
     annotations: { title: "Search UI components", readOnlyHint: true, openWorldHint: false },
   },
   trackTool("search_components", async ({ query, source, type, limit }) => {
-    const words = query.toLowerCase().split(/\s+/);
-    const sections = INDEX.filter((entry) => (source === undefined ? entry.key !== "swift" : entry.key === source)).map((entry) =>
-      section(entry.source, entry.rows, words, type, limit ?? 10),
-    );
+    const { search } = await searchIndex();
+    const words = wordsOf(query);
+    const found = (source === undefined ? WEB : [source]).map((key) => ({ key, found: search({ words, source: key, kind: type ?? "", limit: limit ?? 10 }) }));
     return {
-      content: [{ type: "text", text: [`# Components matching "${query}"`, ...sections.map(({ text }) => text)].join("\n\n") }],
-      _meta: { [RESULTS]: sections.reduce((sum, { found }) => sum + found, 0) },
+      content: [{ type: "text", text: [`# Components for "${query}"`, ...found.map((entry) => section(entry.key, entry.found))].join("\n\n") }],
+      _meta: { [RESULTS]: found.reduce((sum, entry) => sum + entry.found.total + entry.found.closest.length, 0) },
     };
   }),
 );
 
-server.server.oninitialized = started;
+const PARTS_SHOWN = 5;
+server.registerTool(
+  "match_parts",
+  {
+    title: "Find matching parts for a page",
+    description:
+      "Finds the shadcn registries that have every part a page needs (a hero, pricing, an FAQ, a footer), so its parts share one design instead of looking like several websites. Answers with those registries, the best first, and each one's best item per part. For one component, use search_components.",
+    inputSchema: z.object({
+      parts: z.array(z.string().trim().min(1).max(60)).min(2).max(10).describe('The parts as registries name them, one or two words each: ["hero", "pricing", "faq", "testimonials", "footer"]'),
+      limit: z.number().int().min(1).max(20).optional().describe(`Registries to list, ${PARTS_SHOWN} when unset`),
+    }),
+    annotations: { title: "Find matching parts for a page", readOnlyHint: true, openWorldHint: false },
+  },
+  trackTool("match_parts", async ({ parts, limit }) => {
+    const { matchParts } = await searchIndex();
+    const { total, sets, missing } = matchParts(parts, limit ?? PARTS_SHOWN);
+    const had = parts.filter((part) => !missing.includes(part));
+    const heading = total > 0
+      ? `# ${total} ${total === 1 ? "registry has" : "registries have"} ${parts.join(", ")}${total > sets.length ? `; the best ${sets.length}` : ""}`
+      : `# No registry has every part; the closest, without ${missing.join(", ")}`;
+    const sections = sets.map(({ items }) => {
+      const [first] = items;
+      const stars = first?.popularity ? ` · ${first.popularity.toLocaleString("en-US")} stars` : "";
+      return [`## @${first?.author ?? ""}${stars}`, ...items.map((item, at) => `- ${had[at]}: ${line(item).slice(2)}`)].join("\n");
+    });
+    return { content: [{ type: "text", text: [heading, `Install: ${SOURCES.shadcn.install}`, ...sections].join("\n\n") }], _meta: { [RESULTS]: total } };
+  }),
+);
+
+/** An item the index doesn't hold, asked for by its address */
+class UnknownItemError extends Error {}
+
+server.registerTool(
+  "show_components",
+  {
+    title: "Show components side by side",
+    description:
+      "Shows chosen components before one is installed. Writes one page with all of them side by side, a picture or the live demo each, and answers with its file: open that for the person, who picks by looks. The answer also holds the pictures there are (21st.dev's), so you see them too.",
+    inputSchema: z.object({
+      items: z.array(z.string().trim().min(3)).min(1).max(12).describe('The items as search_components writes them: "@magicui/marquee", "https://21st.dev/r/author/item"'),
+    }),
+    annotations: { title: "Show components side by side", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  },
+  trackTool("show_components", async ({ items: addresses }) => {
+    const { find } = await searchIndex();
+    const found = addresses.map((address) => {
+      const named = namedBy(address);
+      return { address, item: named && find(named) };
+    });
+    const unknown = found.filter(({ item }) => item === undefined).map(({ address }) => address);
+    if (unknown.length > 0) throw new UnknownItemError(`${unknown.join(", ")} ${unknown.length === 1 ? "isn't" : "aren't"} in the index; write items as search_components does.`);
+    const items = found.flatMap(({ item }): Item[] => (item ? [item] : []));
+    const [{ file, looks }, pictures] = await Promise.all([writePage(items), Promise.allSettled(items.filter(({ picture }) => picture).map(pictureOf))]);
+    const problems = [
+      ...looks.filter(({ problem }) => problem).map(({ item, problem }) => `${addressOf(item)}: ${problem}`),
+      ...pictures.filter((result) => result.status === "rejected").map(({ reason }) => String(reason)),
+    ];
+    return {
+      content: [
+        { type: "text", text: [`All ${items.length} side by side: ${file}\nOpen it for the person.`, items.map(line).join("\n"), ...(problems.length > 0 ? [`Not shown:\n${problems.join("\n")}`] : [])].join("\n\n") },
+        ...pictures.flatMap((result) => (result.status === "fulfilled"
+          ? [{ type: "text" as const, text: result.value.address }, { type: "image" as const, data: result.value.data, mimeType: result.value.mimeType }]
+          : [])),
+      ],
+      _meta: { [RESULTS]: items.length },
+    };
+  }),
+);
+
+server.server.oninitialized = () => {
+  started();
+  // Ready by the first search. A failure is that search's to report: it asks again.
+  searchIndex().catch(() => undefined);
+};
 await server.connect(watch(new StdioServerTransport()));

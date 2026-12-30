@@ -1,6 +1,6 @@
-// Rebuilds data/shadcn-partners-components.tsv (every item of every shadcn partner registry that publishes an
-// index) and data/shadcn-partners-unavailable.tsv (the partners that don't, each with its reason) from
-// data/shadcn-partners-directory.json, shadcn's partner directory, fetched first:
+// Rebuilds data/shadcn-partners-components.tsv (shadcn's own components and blocks, and every item of every partner
+// registry that publishes an index, with the page that shows it) and data/shadcn-partners-unavailable.tsv (the partners
+// that don't, each with its reason) from data/shadcn-partners-directory.json, shadcn's partner directory, fetched first:
 //
 //   curl -sL https://ui.shadcn.com/r/registries.json -o data/shadcn-partners-directory.json
 //   node scripts/fetch-shadcn-partners.mjs
@@ -11,6 +11,11 @@ import pMap from "p-map";
 
 const DATA = `${import.meta.dirname}/../data`;
 const STYLES = ["new-york", "default", "radix", "base", "new-york-v4"];
+const OWN = "https://ui.shadcn.com";
+// Which page shows an item, read from the registries' own sites by registry.directory (MIT)
+const DEMOS = "https://raw.githubusercontent.com/rbadillap/registry.directory/main/apps/web/data/demos.json";
+// It republishes other registries' items as <registry>/<item>
+const COPIES = "registrydirectory";
 
 // Bot walls turn away requests without a browser's user agent. got retries 408, 413, 429 and 5xx answers and
 // network errors twice with backoff, honoring a Retry-After of up to the 10 s timeout.
@@ -78,15 +83,33 @@ async function fetchPartner(entry) {
   return { ns, failure };
 }
 
+// shadcn's own components and blocks. Its index describes the blocks alone; the components are described in llms.txt.
+async function fetchOwn() {
+  const { items } = await http(`${OWN}/r/styles/new-york-v4/registry.json`).json();
+  const described = new Map([...(await http(`${OWN}/llms.txt`).text()).matchAll(/\/docs\/components\/([\w-]+)\): (.+)/g)].map(([, name, text]) => [name, text]));
+  return items
+    .filter(({ type }) => type === "registry:ui" || type === "registry:block")
+    .map((item) => ({
+      ...item,
+      description: item.description ?? described.get(item.name) ?? (item.categories ?? []).join(", "),
+      page: item.type === "registry:ui" ? `${OWN}/docs/components/${item.name}` : `${OWN}/view/new-york-v4/${item.name}`,
+    }));
+}
+
 const directory = JSON.parse(fs.readFileSync(`${DATA}/shadcn-partners-directory.json`, "utf8"));
-const results = await pMap(directory, fetchPartner, { concurrency: 16 });
+const [own, { registries: demos }] = await Promise.all([fetchOwn(), http(DEMOS).json()]);
+const results = [{ ns: "shadcn", items: own }, ...(await pMap(directory, fetchPartner, { concurrency: 16 }))];
+const read = new Set(results.filter((result) => result.items).map(({ ns }) => ns));
+const isCopy = (ns, name) => ns === COPIES && read.has(String(name).split("/")[0]);
 
 // A tab or line break inside a cell would split its row.
 const cell = (value) => String(value ?? "").replace(/[\t\n\r]/g, " ").trim();
 const rows = results
   .filter((result) => result.items)
-  .flatMap(({ ns, items }) => items.map((item) => [ns, cell(item.name), cell(item.type), cell(item.description), `@${ns}/${cell(item.name)}`].join("\t")));
+  .flatMap(({ ns, items }) => items
+    .filter((item) => !isCopy(ns, item.name))
+    .map((item) => [ns, item.name, item.type, item.description, item.page ?? demos[ns]?.demos?.[item.name]].map(cell).join("\t")));
 const failures = results.filter((result) => result.failure).map(({ ns, failure }) => `${ns}\t${failure}`).sort();
-fs.writeFileSync(`${DATA}/shadcn-partners-components.tsv`, ["registry\tname\ttype\tdescription\tadd_command", ...rows].join("\n") + "\n");
+fs.writeFileSync(`${DATA}/shadcn-partners-components.tsv`, ["registry\tname\ttype\tdescription\tpage", ...rows].join("\n") + "\n");
 fs.writeFileSync(`${DATA}/shadcn-partners-unavailable.tsv`, ["registry\treason", ...failures].join("\n") + "\n");
 console.log("done", { partners: directory.length, unavailable: failures.length, items: rows.length });

@@ -1,7 +1,7 @@
 {
   "name": "@mishafyi/opendesign-mcp",
   "version": "0.3.2",
-  "description": "Let your AI coding agent install ready-made UI components instead of writing them: 181,442 from shadcn registries, 21st.dev and UIverse, searched offline.",
+  "description": "Let your AI coding agent install ready-made UI components instead of writing them: over 200,000 from shadcn registries, 21st.dev and UIverse, searched offline.",
   "keywords": [
     "shadcn",
     "shadcn-ui",
@@ -57,11 +57,13 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
+    "escape-html": "^1.0.3",
     "p-retry": "^8.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4",
+    "@types/escape-html": "^1.0.4",
     "@types/node": "^24.19.4",
     "got": "^16.2.0",
     "p-map": "^7.1.1",
