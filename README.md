@@ -4,54 +4,44 @@
 
 # OpenDesign MCP
 
-### Let your AI agent install a ready-made UI component instead of writing one.
+### Your coding agent picks from 200,000 design components instead of writing its own.
 
 [![npm](https://img.shields.io/npm/v/@mishafyi/opendesign-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@mishafyi/opendesign-mcp)
 [![Node.js](https://img.shields.io/node/v/@mishafyi/opendesign-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
-[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-0d1117?style=flat-square)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.mishafyi/opendesign-mcp)
-[![Glama](https://img.shields.io/badge/Glama-listed-0d1117?style=flat-square)](https://glama.ai/mcp/servers/mishafyi/OpenDesign-MCP)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="OpenDesign MCP: 200,000 components in one search across shadcn, 21st.dev and UIverse, each with how to install it" width="1200" />
-
-<br />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/OpenDesign-MCP@main/assets/banner.png" alt="Asked for pricing cards with a yearly toggle, the agent shows three that exist, side by side" width="1200" />
 
 </div>
 
-Your agent searches over 200,000 web components, [shadcn](https://ui.shadcn.com)'s own and those of its partner registries,
-[21st.dev](https://21st.dev) and [UIverse](https://uiverse.io), and 12,000 Swift packages for iOS and Mac apps. It takes whole sentences, puts
-the best first and shows you the candidates side by side. Each result says how to install it.
-
-**In the browser:** [opendesign.myclaudeapp.com](https://opendesign.myclaudeapp.com), 210 things a website or app needs, each with its best shadcn components live.
+Say what you need in a sentence. The best matches come first, side by side, and each says how to install it: components for
+websites, packages for iPhone and Mac apps. Look around [in the browser](https://opendesign.myclaudeapp.com).
 
 ## Quick start
 
-In Claude Code ([other clients](#other-clients)):
-
 ```bash
-claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
+npx add-mcp @mishafyi/opendesign-mcp -g
 ```
 
-Then ask your agent:
+It asks which of your coding agents to set up: Claude Code, Codex, Cursor or [25 others](https://github.com/neon-solutions/add-mcp#supported-agents). Then ask one of them:
 
 ```text
-Find a date range picker I can install, and show me the best three side by side.
 Pricing cards with a toggle for yearly billing: is there something ready?
+Show me the best three date range pickers side by side.
 I need a landing page in one style: hero, pricing, testimonials, FAQ and footer.
 Find a SwiftUI package for confetti.
 ```
 
-**Works well with**: [Apple Docs 2.0 MCP](https://github.com/mishafyi/Apple-Docs-2.0-MCP), which reads Apple's documentation, and [OpenFigma MCP](https://github.com/mishafyi/OpenFigma-MCP), which lets your agent design in Figma.
+## What your agent can do
 
-## Tools
+- **Find** a component by what it does: `search_components`
+- **Compare** candidates on one page, with a picture or live demo of each: `show_components`
+- **Match** the parts of a whole page, so they share one style: `match_parts`
 
-| Tool | What it does |
-|---|---|
-| `search_components` | Finds components for a need, in words or a whole sentence, the best first. `source` keeps `shadcn`, `21st`, `uiverse` or `swift`; `type` keeps one kind: `registry:block`, `ui`, `loader`, or a Swift package's GitHub topic |
-| `match_parts` | Finds the registries that have every part a page needs, so its parts share one design |
-| `show_components` | Puts the candidates on one page, each with its picture or live demo, and shows your agent the pictures too |
+Searches work offline, as the index comes with the package.
 
-## The index
+<details>
+<summary><b>Where the components come from, and how each installs</b></summary>
 
 | Source | Items | Ranked by | How they install |
 |---|---:|---|---|
@@ -60,24 +50,18 @@ Find a SwiftUI package for confetti.
 | UIverse | 4,386 | Favorites | Copy the code from the element's page |
 | [Swift Package Index](https://swiftpackageindex.com) | 12,000 | GitHub stars | Xcode, **File › Add Package Dependencies** |
 
-It ships with the package, so searches work offline. shadcn's registries and the Swift packages are read again every Monday; 21st.dev and
-UIverse were read on November 29, 2026. The first search of a new version takes about five seconds, while the server sorts the index.
+shadcn's registries and the Swift packages are read again every Monday; 21st.dev and
+UIverse were read on November 29, 2026. The first search of a new version takes about five seconds, while the server sorts the index. Not affiliated with any of them.
 
-## Other clients
+</details>
+
+<details>
+<summary><b>Set it up by hand</b></summary>
 
 [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=OpenDesign-MCP&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBtaXNoYWZ5aS9vcGVuZGVzaWduLW1jcCJdfQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522OpenDesign-MCP%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522%2540mishafyi%252Fopendesign-mcp%2522%255D%257D)
 
-```bash
-codex mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
-opencode mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
-amp mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
-cline mcp add OpenDesign-MCP --yes -- npx -y @mishafyi/opendesign-mcp
-pi mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp
-agy mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp        # Antigravity
-```
-
-Clients with a configuration file take this:
+In Claude Code, run `claude mcp add OpenDesign-MCP -- npx -y @mishafyi/opendesign-mcp`. Any client with a configuration file takes this:
 
 ```json
 {
@@ -90,28 +74,12 @@ Clients with a configuration file take this:
 }
 ```
 
-| Client | File |
-|---|---|
-| Claude Desktop | macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`<br>Windows: `%APPDATA%\Claude\claude_desktop_config.json` |
-| Cursor | `~/.cursor/mcp.json` |
-| VS Code | `.mcp.json` in the workspace |
-| Zed | `settings.json`, with `context_servers` in place of `mcpServers` |
-
 `npx skills add mishafyi/OpenDesign-MCP` adds a skill with the tools' best use.
 
-## Usage data
+</details>
 
-Anonymous events go to the project's Google Analytics: one when the server starts, one for each call, and a second one if it
-fails. An event holds the tool's name, whether it worked, the kind and class of a failure, how long it took, the answer's size
-and the number of results; the versions of the server, your client and Node.js; the operating system, CPU architecture, time
-zone and language; and a random install ID, kept in `~/.config/opendesign-mcp/install-id`. It never holds a call's arguments, its
-answer or an error's text, and Google Analytics doesn't log IP addresses.
-
-To turn this off, set `DO_NOT_TRACK=1` or `OPENDESIGN_MCP_TELEMETRY=0` in the server's environment (`env` in its MCP
-configuration).
-[How Google uses this data](https://www.google.com/policies/privacy/partners/)
-
-## Development
+<details>
+<summary><b>Development</b></summary>
 
 ```bash
 git clone https://github.com/mishafyi/OpenDesign-MCP.git && cd OpenDesign-MCP
@@ -122,7 +90,15 @@ claude mcp add OpenDesign-MCP -- node "$PWD/dist/index.js"    # your build in pl
 
 [AGENTS.md](AGENTS.md) explains how each source is read and refreshed, and the releases. Issues and pull requests are welcome.
 
+</details>
+
+## Usage data
+
+Anonymous events go to the project's Google Analytics: which tool ran, how it went, and the versions and system it ran on. Never what
+you asked or what came back. `DO_NOT_TRACK=1` in the server's environment turns this off. [Everything an event holds](USAGE-DATA.md)
+
 ## License
 
-The code is [MIT](LICENSE). Each component belongs to its author, under its own license. Not affiliated with shadcn, 21st.dev,
-UIverse or the Swift Package Index.
+[MIT](LICENSE). Each component belongs to its author, under its own license.
+
+**Works well with**: [Apple Docs 2.0 MCP](https://github.com/mishafyi/Apple-Docs-2.0-MCP), which reads Apple's documentation, and [OpenFigma MCP](https://github.com/mishafyi/OpenFigma-MCP), which lets your agent design in Figma.
