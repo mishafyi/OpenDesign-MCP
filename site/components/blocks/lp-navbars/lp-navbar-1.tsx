@@ -57,7 +57,7 @@ const defaultProps = {
     { label: "FAQ", href: "#" },
   ],
   logoHref: "/",
-  logoAriaLabel: "Go to homepage",
+  logoAriaLabel: "OpenDesign, to the start page",
   primaryCta: { label: "Get started", href: "#" },
   openMenuAriaLabel: "Open menu",
   closeMenuAriaLabel: "Close menu",
