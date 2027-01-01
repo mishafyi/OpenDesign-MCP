@@ -7,5 +7,5 @@ import { SITE_URL } from "@/lib/links"
 export const dynamic = "force-static"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", ...NEEDS.map(({ slug }) => `/${slug}/`)].map((path) => ({ url: `${SITE_URL}${path}` }))
+  return ["/", "/privacy/", ...NEEDS.map(({ slug }) => `/${slug}/`)].map((path) => ({ url: `${SITE_URL}${path}` }))
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Inter_Tight } from "next/font/google"
+import Script from "next/script"
 
 import "./globals.css"
 import { Footer1 } from "@/components/blocks/footers/footer-1"
@@ -23,9 +24,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main>{children}</main>
         <Footer1
           mainNavLinks={[{ label: "All components", href: "/#needs" }, { label: "For your agent", href: "/#agent" }, { label: "GitHub", href: GITHUB_URL }, { label: "Report a mistake", href: `${GITHUB_URL}/issues` }]}
-          legalLinks={[]}
+          legalLinks={[{ label: "Privacy policy", href: "/privacy/" }]}
           copyrightSite={{ name: "OpenDesign", href: "/" }}
         />
+        {/* Google Analytics behind the owner's shared consent banner, counted with myclaudeapp.com: https://myclaudeapp.com/consent/consent.js says how. */}
+        <Script src="https://myclaudeapp.com/consent/consent.js" data-ga="G-190546DQJK" strategy="afterInteractive" />
       </body>
     </html>
   )

@@ -126,6 +126,9 @@ cd site && npm ci && npm run build      # into site/out
 Coolify builds `site/Dockerfile` for opendesign.myclaudeapp.com: `coolify deploy uuid sk8xkw7codnr9v8kswapeudj` after a push, as nothing
 deploys by itself.
 
+Google Analytics counts the visits, behind the consent banner that all of the owner's sites share
+(https://myclaudeapp.com/consent/consent.js); `/privacy/` says so.
+
 ## Publishing (maintainers)
 
 A release raises the version with `npm version <version> --no-git-tag-version`, which writes it into `server.json` and the plugin
